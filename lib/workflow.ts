@@ -194,6 +194,22 @@ export function getStageState(
 
   for (const row of rows) {
     const remarks = row.remarks ?? "";
+
+    // A new acceptance or a remake starts a fresh review cycle. Drop any
+    // decision carried over from an earlier submission so an old approval or
+    // rejection can never decide the state of a newer one.
+    if (
+      remarks.startsWith("Accepted by") ||
+      remarks.startsWith("Remake mock up requested")
+    ) {
+      state.latestUpload = null;
+      state.pendingReview = false;
+      state.rejected = false;
+      state.rejectionComment = null;
+      state.approved = false;
+      continue;
+    }
+
     const upload = parseUploadRemark(remarks);
 
     if (upload) {
@@ -212,10 +228,14 @@ export function getStageState(
       state.rejectionComment = parseRejectionRemark(remarks) ?? "";
       state.approved = false;
     } else if (remarks.startsWith("Customer approved")) {
-      state.pendingReview = false;
-      state.rejected = false;
-      state.rejectionComment = null;
-      state.approved = true;
+      // Approval only applies to the latest submission. If there is no
+      // upload for the current cycle, ignore the stale approval.
+      if (state.latestUpload !== null) {
+        state.pendingReview = false;
+        state.rejected = false;
+        state.rejectionComment = null;
+        state.approved = true;
+      }
     }
   }
 

@@ -585,6 +585,32 @@ export async function doneStage(
     return { error: "This order is already finished." };
   }
 
+  // Customer-review-required stages cannot advance until the customer has
+  // approved the latest submission. Uploading an image never counts as
+  // approval, so a pending or rejected submission blocks completion.
+  const reviewRequiredStages: OrderStatus[] = [
+    "MOCK_UP",
+    "TEST_PRINTING",
+    "NAMING_SIZING",
+    "CUTTING",
+  ];
+  if (reviewRequiredStages.includes(order.status)) {
+    const historyRows = (await sql`
+      SELECT history_id, order_id, status::text AS status, changed_by_id,
+             role_used::text AS role_used, remarks, changed_at
+      FROM order_status_history
+      WHERE order_id = ${orderId}
+      ORDER BY history_id ASC
+    `) as unknown as HistoryRecord[];
+    const stage = getStageState(historyRows, order.status);
+    if (!stage.approved) {
+      return {
+        error:
+          "The customer must approve this stage before it can be completed.",
+      };
+    }
+  }
+
   if (order.status === "NAMING_SIZING") {
     const historyRows = (await sql`
       SELECT remarks
