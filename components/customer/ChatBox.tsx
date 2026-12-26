@@ -7,7 +7,7 @@ import {
   useTransition,
   type FormEvent,
 } from "react";
-import { sendMessage } from "@/app/actions/messages";
+import { markOrderMessagesRead, sendMessage } from "@/app/actions/messages";
 import { usePolling } from "@/components/usePolling";
 import type { ChatManager, MessageRecord } from "@/lib/types";
 
@@ -15,10 +15,12 @@ function ChatThread({
   managerId,
   managerName,
   currentUserId,
+  orderId,
 }: {
   managerId: number;
   managerName: string;
   currentUserId: number;
+  orderId?: number | null;
 }) {
   const [text, setText] = useState("");
   const [sendError, setSendError] = useState<string | null>(null);
@@ -30,9 +32,9 @@ function ChatThread({
     error,
     refresh,
   } = usePolling<MessageRecord[]>(async () => {
-    const response = await fetch(`/api/poll/messages?managerId=${managerId}`, {
-      cache: "no-store",
-    });
+    let url = `/api/poll/messages?managerId=${managerId}`;
+    if (orderId) url += `&orderId=${orderId}`;
+    const response = await fetch(url, { cache: "no-store" });
     if (!response.ok) throw new Error("Could not load messages.");
     return (await response.json()) as MessageRecord[];
   }, 2500);
@@ -40,6 +42,11 @@ function ChatThread({
   const list = messages ?? [];
   const lastMessageId =
     list.length > 0 ? list[list.length - 1].message_id : 0;
+
+  useEffect(() => {
+    if (!orderId) return;
+    void markOrderMessagesRead(orderId);
+  }, [orderId, list.length]);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ block: "end" });
@@ -54,7 +61,7 @@ function ChatThread({
     }
     const body = text;
     startTransition(async () => {
-      const result = await sendMessage(managerId, body);
+      const result = await sendMessage(managerId, body, orderId ?? undefined);
       if (result.error) {
         setSendError(result.error);
         return;
@@ -67,7 +74,11 @@ function ChatThread({
   return (
     <div className="space-y-2">
       <div className="h-64 space-y-2 overflow-y-auto rounded-xl border border-zinc-200 bg-zinc-50 p-3">
-        {list.length === 0 ? (
+        {messages === undefined ? (
+          <p className="py-8 text-center text-sm text-zinc-500">
+            Loading messages...
+          </p>
+        ) : list.length === 0 ? (
           <p className="py-8 text-center text-sm text-zinc-500">
             No messages yet. Send a message to {managerName}.
           </p>
@@ -141,9 +152,13 @@ function ChatThread({
 export function ChatBox({
   currentUserId,
   managers,
+  orderId,
+  showHeader = true,
 }: {
   currentUserId: number;
   managers: ChatManager[];
+  orderId?: number | null;
+  showHeader?: boolean;
 }) {
   const [selectedId, setSelectedId] = useState<number>(
     () => managers[0]?.user_id ?? 0
@@ -153,25 +168,27 @@ export function ChatBox({
 
   return (
     <section className="mt-6 rounded-xl border border-zinc-200 bg-white p-4 shadow-sm">
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-sm font-bold uppercase tracking-wide text-zinc-500">
-          Chat with Manager
-        </h2>
-        {managers.length > 1 && selectedManager ? (
-          <select
-            value={selectedManager.user_id}
-            onChange={(event) => setSelectedId(Number(event.target.value))}
-            aria-label="Select manager"
-            className="rounded-lg border border-zinc-300 bg-white px-2 py-1.5 text-sm"
-          >
-            {managers.map((manager) => (
-              <option key={manager.user_id} value={manager.user_id}>
-                {manager.name}
-              </option>
-            ))}
-          </select>
-        ) : null}
-      </div>
+      {showHeader ? (
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-sm font-bold uppercase tracking-wide text-zinc-500">
+            Chat with Manager
+          </h2>
+          {managers.length > 1 && selectedManager ? (
+            <select
+              value={selectedManager.user_id}
+              onChange={(event) => setSelectedId(Number(event.target.value))}
+              aria-label="Select manager"
+              className="rounded-lg border border-zinc-300 bg-white px-2 py-1.5 text-sm"
+            >
+              {managers.map((manager) => (
+                <option key={manager.user_id} value={manager.user_id}>
+                  {manager.name}
+                </option>
+              ))}
+            </select>
+          ) : null}
+        </div>
+      ) : null}
 
       {selectedManager ? (
         <ChatThread
@@ -179,6 +196,7 @@ export function ChatBox({
           managerId={selectedManager.user_id}
           managerName={selectedManager.name}
           currentUserId={currentUserId}
+          orderId={orderId}
         />
       ) : (
         <p className="text-sm text-zinc-500">

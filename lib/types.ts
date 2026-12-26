@@ -19,7 +19,8 @@ export type OrderStatus =
   | "SEWING"
   | "PACKAGING"
   | "DELIVERY"
-  | "FINISHED";
+  | "FINISHED"
+  | "CANCELLED";
 
 export type DeliveryType = "PICKUP" | "DELIVERY";
 
@@ -121,6 +122,7 @@ export type CustomerPollOrder = CustomerOrderCard & {
 export type StaffOrderedItem = OrderRecord & {
   design_url: string | null;
   latest_image_url: string | null;
+  customer_user_id?: number | null;
 };
 
 export type AdminOrderItem = OrderRecord & {
@@ -136,6 +138,7 @@ export type StaffAcceptedOrder = OrderRecord & {
   customer_approved: boolean;
   customer_rejected: boolean;
   reject_comment: string | null;
+  customer_user_id?: number | null;
 };
 
 export type MessageRecord = {

@@ -183,6 +183,7 @@ export async function acceptOrder(orderId: number): Promise<ActionResult> {
       AND stage_ready = TRUE
       AND accepted_by_id IS NULL
       AND status <> 'FINISHED'::"OrderStatus"
+      AND status <> 'CANCELLED'::"OrderStatus"
   `) as unknown as {
     order_id: number;
     status: OrderStatus;
@@ -236,6 +237,7 @@ export async function acceptOrder(orderId: number): Promise<ActionResult> {
       AND stage_ready = TRUE
       AND accepted_by_id IS NULL
       AND status <> 'FINISHED'::"OrderStatus"
+      AND status <> 'CANCELLED'::"OrderStatus"
     RETURNING order_id
   `;
 
@@ -277,6 +279,7 @@ export async function rejectOrder(
       AND stage_ready = TRUE
       AND accepted_by_id IS NULL
       AND status <> 'FINISHED'::"OrderStatus"
+      AND status <> 'CANCELLED'::"OrderStatus"
   `) as unknown as {
     order_id: number;
     status: OrderStatus;
@@ -334,6 +337,7 @@ export async function startOrder(orderId: number): Promise<ActionResult> {
     WHERE order_id = ${orderId}
       AND accepted_by_id = ${staff.session.userId}
       AND status <> 'FINISHED'::"OrderStatus"
+      AND status <> 'CANCELLED'::"OrderStatus"
     RETURNING order_id, status::text AS status,
               accepted_by_role::text AS accepted_by_role
   `) as unknown as {
@@ -378,6 +382,7 @@ export async function uploadStageImage(
     WHERE order_id = ${orderId}
       AND accepted_by_id = ${staff.session.userId}
       AND status <> 'FINISHED'::"OrderStatus"
+      AND status <> 'CANCELLED'::"OrderStatus"
   `) as unknown as {
     order_id: number;
     status: OrderStatus;
@@ -434,6 +439,7 @@ export async function submitNamingSizing(
     WHERE order_id = ${orderId}
       AND accepted_by_id = ${staff.session.userId}
       AND status <> 'FINISHED'::"OrderStatus"
+      AND status <> 'CANCELLED'::"OrderStatus"
   `) as unknown as {
     order_id: number;
     status: OrderStatus;
@@ -495,6 +501,7 @@ export async function assignSewers(
     WHERE order_id = ${orderId}
       AND accepted_by_id = ${staff.session.userId}
       AND status <> 'FINISHED'::"OrderStatus"
+      AND status <> 'CANCELLED'::"OrderStatus"
   `) as unknown as {
     order_id: number;
     status: OrderStatus;
@@ -567,6 +574,7 @@ export async function doneStage(
     WHERE order_id = ${orderId}
       AND accepted_by_id = ${staff.session.userId}
       AND status <> 'FINISHED'::"OrderStatus"
+      AND status <> 'CANCELLED'::"OrderStatus"
   `) as unknown as {
     order_id: number;
     status: OrderStatus;

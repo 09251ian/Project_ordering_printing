@@ -275,3 +275,81 @@ export async function createOrder(
   revalidateAll();
   return { success: true, orderId };
 }
+
+/** Customer cancels their own eligible order. */
+export async function cancelOrder(orderId: number): Promise<ActionResult> {
+  const session = await requireCustomerAction();
+  if (!session) return { error: "Not authorized." };
+
+  const id = Math.floor(Number(orderId));
+  if (!Number.isFinite(id) || id <= 0) {
+    return { error: "Invalid order." };
+  }
+
+  const rows = (await sql`
+    SELECT o.order_id, o.status::text AS status,
+           o.accepted_by_id, o.is_started
+    FROM orders o
+    JOIN customer_profiles cp ON cp.customer_id = o.customer_id
+    WHERE o.order_id = ${id}
+      AND cp.user_id = ${session.userId}
+  `) as unknown as {
+    order_id: number;
+    status: OrderStatus;
+    accepted_by_id: number | null;
+    is_started: boolean;
+  }[];
+
+  const order = rows[0];
+  if (!order) return { error: "Order not found." };
+  if (order.status === "CANCELLED") {
+    return { error: "This order is already cancelled." };
+  }
+  if (order.status === "FINISHED") {
+    return { error: "This order is already finished." };
+  }
+  if (order.accepted_by_id !== null || order.is_started) {
+    return {
+      error:
+        "This order is already in production and cannot be cancelled. Please contact the manager.",
+    };
+  }
+  if (order.status !== "APPROVED") {
+    return {
+      error:
+        "This order can no longer be cancelled. Please contact the manager.",
+    };
+  }
+
+  const updated = (await sql`
+    UPDATE orders
+    SET status = 'CANCELLED'::"OrderStatus",
+        accepted_by_id = NULL,
+        accepted_by_role = NULL,
+        is_started = FALSE,
+        stage_ready = FALSE,
+        updated_at = NOW()
+    WHERE order_id = ${id}
+      AND status = 'APPROVED'::"OrderStatus"
+      AND accepted_by_id IS NULL
+    RETURNING order_id
+  `) as unknown as { order_id: number }[];
+
+  if (!updated[0]) {
+    return {
+      error:
+        "This order can no longer be cancelled. Please contact the manager.",
+    };
+  }
+
+  await sql`
+    INSERT INTO order_status_history
+      (order_id, status, changed_by_id, role_used, remarks)
+    VALUES
+      (${id}, 'CANCELLED'::"OrderStatus", ${session.userId}, NULL,
+       ${`Cancelled by customer ${session.name} at ${new Date().toISOString()}`})
+  `;
+
+  revalidateAll();
+  return { success: true };
+}

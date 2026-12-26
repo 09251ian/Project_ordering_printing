@@ -12,6 +12,7 @@ export const ORDER_STATUSES: OrderStatus[] = [
   "PACKAGING",
   "DELIVERY",
   "FINISHED",
+  "CANCELLED",
 ];
 
 /** The next status after each status. FINISHED has no next status. */
@@ -27,6 +28,7 @@ export const NEXT_STATUS: Record<OrderStatus, OrderStatus | null> = {
   PACKAGING: "DELIVERY",
   DELIVERY: "FINISHED",
   FINISHED: null,
+  CANCELLED: null,
 };
 
 /** The production role that must accept the order at each status. */
@@ -42,6 +44,7 @@ export const REQUIRED_ROLE: Record<OrderStatus, ProductionRole | null> = {
   PACKAGING: null,
   DELIVERY: null,
   FINISHED: null,
+  CANCELLED: null,
 };
 
 export const PRODUCTION_ROLES: ProductionRole[] = [

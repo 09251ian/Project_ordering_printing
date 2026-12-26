@@ -34,10 +34,11 @@ export default async function AdminDashboardPage() {
       sql`
         SELECT
           COUNT(*)::int AS total,
-          COUNT(*) FILTER (WHERE status <> 'FINISHED'::"OrderStatus")::int AS active,
+          COUNT(*) FILTER (WHERE status <> 'FINISHED'::"OrderStatus" AND status <> 'CANCELLED'::"OrderStatus")::int AS active,
           COUNT(*) FILTER (WHERE status = 'FINISHED'::"OrderStatus")::int AS finished,
           COUNT(*) FILTER (
             WHERE status <> 'FINISHED'::"OrderStatus"
+              AND status <> 'CANCELLED'::"OrderStatus"
               AND stage_ready = TRUE
               AND accepted_by_id IS NULL
           )::int AS awaiting,

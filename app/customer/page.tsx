@@ -51,13 +51,13 @@ export default async function CustomerDashboardPage() {
   }
 
   const activeOrders = orders.filter(
-    (order) => order.status !== "FINISHED"
+    (order) => order.status !== "FINISHED" && order.status !== "CANCELLED"
   ).length;
   const completedOrders = orders.filter(
     (order) => order.status === "FINISHED"
   ).length;
   const waitingReview = orders.filter((order) => {
-    if (order.status === "FINISHED") return false;
+    if (order.status === "FINISHED" || order.status === "CANCELLED") return false;
     const stage = getStageState(
       histories[order.order_id] ?? [],
       order.status

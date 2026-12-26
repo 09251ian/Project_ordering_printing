@@ -46,6 +46,7 @@ const STATUS_RANK: Record<OrderStatus, number> = {
   PACKAGING: 8,
   DELIVERY: 9,
   FINISHED: 10,
+  CANCELLED: 11,
 };
 
 export function OrderProgressModal({

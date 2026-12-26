@@ -17,7 +17,7 @@ export default async function AcceptedOrdersPage() {
           and heat pressing, enter the quantity and notify the customer.
         </p>
       </div>
-      <AcceptedOrdersList initialOrders={orders} />
+      <AcceptedOrdersList initialOrders={orders} currentUserId={session.userId} />
     </div>
   );
 }

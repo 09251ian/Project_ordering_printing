@@ -10,7 +10,7 @@ export const instant = false;
 export default async function OrderedItemsPage() {
   // All staff roles (and admins) can view this page. Customers are redirected
   // by requireStaff.
-  const { roles } = await requireStaff();
+  const { session, roles } = await requireStaff();
   const orders = await getStaffOrderedItemsPoll();
 
   const canAddOrder = roles.includes("MANAGER");
@@ -48,7 +48,7 @@ export default async function OrderedItemsPage() {
           />
         ) : null}
       </div>
-      <OrderedItemsList initialOrders={orders} roles={roles} />
+      <OrderedItemsList initialOrders={orders} roles={roles} currentUserId={session.userId} />
     </div>
   );
 }

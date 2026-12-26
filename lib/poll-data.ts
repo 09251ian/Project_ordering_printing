@@ -137,11 +137,13 @@ export async function getStaffOrderedItemsPoll(): Promise<StaffOrderedItem[]> {
            o.required_role::text AS required_role,
            u.name AS accepted_by_name,
            cp.gmail AS customer_email,
-           cp.address AS customer_address
+           cp.address AS customer_address,
+           cp.user_id AS customer_user_id
     FROM orders o
     LEFT JOIN users u ON u.user_id = o.accepted_by_id
     LEFT JOIN customer_profiles cp ON cp.customer_id = o.customer_id
     WHERE o.status <> 'FINISHED'::"OrderStatus"
+      AND o.status <> 'CANCELLED'::"OrderStatus"
       AND (o.stage_ready = TRUE OR o.accepted_by_id IS NOT NULL)
     ORDER BY o.updated_at DESC
   `) as unknown as OrderRecord[];
@@ -170,7 +172,8 @@ export async function getStaffAcceptedOrdersPoll(
            o.accepted_by_role::text AS accepted_by_role,
            o.required_role::text AS required_role,
            cp.gmail AS customer_email,
-           cp.address AS customer_address
+           cp.address AS customer_address,
+           cp.user_id AS customer_user_id
     FROM orders o
     LEFT JOIN customer_profiles cp ON cp.customer_id = o.customer_id
     WHERE o.accepted_by_id = ${userId}
@@ -234,6 +237,22 @@ export async function getMessagesPoll(
         `
   ) as unknown as MessageRecord[];
 
+  return rows;
+}
+
+/** All messages belonging to one order, oldest first. */
+export async function getOrderMessagesPoll(
+  orderId: number
+): Promise<MessageRecord[]> {
+  const rows = (await sql`
+    SELECT m.message_id, m.order_id, m.sender_id, m.receiver_id,
+           m.body, m.attachment_url, m.is_read, m.created_at,
+           u.name AS sender_name
+    FROM messages m
+    LEFT JOIN users u ON u.user_id = m.sender_id
+    WHERE m.order_id = ${orderId}
+    ORDER BY m.created_at ASC, m.message_id ASC
+  `) as unknown as MessageRecord[];
   return rows;
 }
 

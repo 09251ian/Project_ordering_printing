@@ -8,7 +8,15 @@ const STORAGE_KEY = "customer-notifications-last-seen";
 
 export function NotificationBell() {
   const [open, setOpen] = useState(false);
-  const [lastSeenId, setLastSeenId] = useState(0);
+  const [lastSeenId, setLastSeenId] = useState(() => {
+    if (typeof window === "undefined") return 0;
+    try {
+      const stored = Number(window.localStorage.getItem(STORAGE_KEY) ?? "0");
+      return Number.isFinite(stored) && stored > 0 ? stored : 0;
+    } catch {
+      return 0;
+    }
+  });
   const containerRef = useRef<HTMLDivElement | null>(null);
 
   const { data } = usePolling<CustomerNotification[]>(async () => {
@@ -18,15 +26,6 @@ export function NotificationBell() {
     if (!response.ok) throw new Error("Could not load updates.");
     return (await response.json()) as CustomerNotification[];
   }, 3000);
-
-  useEffect(() => {
-    try {
-      const stored = Number(window.localStorage.getItem(STORAGE_KEY) ?? "0");
-      if (Number.isFinite(stored) && stored > 0) setLastSeenId(stored);
-    } catch {
-      // Ignore storage errors.
-    }
-  }, []);
 
   useEffect(() => {
     function onMouseDown(event: MouseEvent) {

@@ -2,7 +2,10 @@
 "use client";
 
 import { useState } from "react";
+import { cancelOrder } from "@/app/actions/customer-orders";
+import { markOrderMessagesRead } from "@/app/actions/messages";
 import { ChatBox } from "@/components/customer/ChatBox";
+import { MessageCircle } from "lucide-react";
 import { NewOrderModal } from "@/components/customer/NewOrderModal";
 import { OrderProgressModal } from "@/components/customer/OrderProgressModal";
 import { ReviewModal } from "@/components/customer/ReviewModal";
@@ -17,6 +20,7 @@ import type {
 } from "@/lib/types";
 
 function statusBadge(order: CustomerPollOrder): string {
+  if (order.status === "CANCELLED") return "Cancelled";
   if (order.status === "FINISHED") return "Finished";
   if (order.status === "APPROVED" && order.accepted_by_id === null) {
     return "Approved - Waiting Acceptance";
@@ -31,6 +35,9 @@ function footerStatus(order: CustomerPollOrder): {
   text: string;
   className: string;
 } {
+  if (order.status === "CANCELLED") {
+    return { text: "Cancelled", className: "bg-red-50 text-red-700" };
+  }
   if (order.status === "FINISHED") {
     return { text: "Completed", className: "bg-green-50 text-green-700" };
   }
@@ -82,6 +89,13 @@ export function CustomerOrdersList({
 }) {
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [reviewId, setReviewId] = useState<number | null>(null);
+  const [messageOrderId, setMessageOrderId] = useState<number | null>(null);
+  const [cancelId, setCancelId] = useState<number | null>(null);
+  const [cancelPending, setCancelPending] = useState(false);
+  const [cancelMessage, setCancelMessage] = useState<{
+    type: "success" | "error";
+    text: string;
+  } | null>(null);
 
   const { data, refresh } = usePolling<CustomerPollOrder[]>(async () => {
     const response = await fetch("/api/poll/customer-orders", {
@@ -93,6 +107,26 @@ export function CustomerOrdersList({
 
   const orders = data ?? initialOrders;
 
+  const { data: unreadData, refresh: refreshUnread } = usePolling<number[]>(
+    async () => {
+      const response = await fetch("/api/poll/unread-messages", {
+        cache: "no-store",
+      });
+      if (!response.ok) throw new Error("Could not load unread messages.");
+      return (await response.json()) as number[];
+    },
+    3000
+  );
+  const unreadOrderIds = new Set(unreadData ?? []);
+
+  function openMessages(orderId: number) {
+    setMessageOrderId(orderId);
+    void (async () => {
+      await markOrderMessagesRead(orderId);
+      await refreshUnread();
+    })();
+  }
+
   if (orders.length === 0) {
     return (
       <>
@@ -100,7 +134,6 @@ export function CustomerOrdersList({
           <p>You have no orders yet.</p>
           <NewOrderModal products={products} fabrics={fabrics} />
         </div>
-        <ChatBox currentUserId={currentUserId} managers={managers} />
       </>
     );
   }
@@ -125,6 +158,10 @@ export function CustomerOrdersList({
             stage.pendingReview &&
             stage.latestUpload !== null &&
             !QUANTITY_STATUSES.includes(order.status);
+          const canCancel =
+            order.status === "APPROVED" &&
+            order.accepted_by_id === null &&
+            !order.is_started;
           return (
             <div
               key={order.order_id}
@@ -171,6 +208,33 @@ export function CustomerOrdersList({
                 </p>
               </button>
 
+              <div className="mt-3 flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => openMessages(order.order_id)}
+                  className="relative flex h-9 w-9 items-center justify-center rounded-lg border border-zinc-300 text-zinc-700 hover:bg-zinc-100"
+                  aria-label={`Message manager about order ${order.order_id}`}
+                  title="Message manager"
+                >
+                  <MessageCircle className="h-4 w-4" />
+                  {unreadOrderIds.has(order.order_id) ? (
+                    <span className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full bg-red-600" />
+                  ) : null}
+                </button>
+                {canCancel ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCancelMessage(null);
+                      setCancelId(order.order_id);
+                    }}
+                    className="flex-1 rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700"
+                  >
+                    Cancel Order
+                  </button>
+                ) : null}
+              </div>
+
               {canReview ? (
                 <button
                   type="button"
@@ -184,8 +248,6 @@ export function CustomerOrdersList({
           );
         })}
       </div>
-
-      <ChatBox currentUserId={currentUserId} managers={managers} />
 
       {selectedOrder ? (
         <OrderProgressModal
@@ -206,6 +268,103 @@ export function CustomerOrdersList({
           onClose={() => setReviewId(null)}
           onReviewed={refresh}
         />
+      ) : null}
+
+      {messageOrderId !== null ? (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
+          role="dialog"
+          aria-modal="true"
+        >
+          <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-white p-5 shadow-2xl">
+            <div className="mb-3 flex items-center justify-between">
+              <h2 className="text-base font-bold">
+                Message Manager — Order #{messageOrderId}
+              </h2>
+              <button
+                type="button"
+                onClick={() => setMessageOrderId(null)}
+                className="rounded-lg border border-zinc-300 px-3 py-1 text-sm hover:bg-zinc-100"
+              >
+                Close
+              </button>
+            </div>
+            <ChatBox
+              currentUserId={currentUserId}
+              managers={managers}
+              orderId={messageOrderId}
+              showHeader={false}
+            />
+          </div>
+        </div>
+      ) : null}
+
+      {cancelId !== null ? (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
+          role="dialog"
+          aria-modal="true"
+        >
+          <div className="w-full max-w-sm rounded-2xl bg-white p-5 shadow-2xl">
+            <h2 className="mb-3 text-base font-bold">
+              Cancel Order #{cancelId}?
+            </h2>
+            <p className="mb-4 text-sm text-zinc-600">
+              Are you sure you want to cancel Order #{cancelId}?
+            </p>
+            {cancelMessage ? (
+              <p
+                className={`mb-3 rounded-lg px-3 py-2 text-sm ${
+                  cancelMessage.type === "success"
+                    ? "bg-green-50 text-green-700"
+                    : "bg-red-50 text-red-700"
+                }`}
+              >
+                {cancelMessage.text}
+              </p>
+            ) : null}
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                disabled={cancelPending}
+                onClick={() => {
+                  setCancelId(null);
+                  setCancelMessage(null);
+                }}
+                className="rounded-lg border border-zinc-300 px-4 py-2 text-sm font-semibold hover:bg-zinc-100 disabled:opacity-50"
+              >
+                Keep Order
+              </button>
+              <button
+                type="button"
+                disabled={cancelPending}
+                onClick={async () => {
+                  if (cancelId === null) return;
+                  setCancelPending(true);
+                  setCancelMessage(null);
+                  const result = await cancelOrder(cancelId);
+                  setCancelPending(false);
+                  if (result.error) {
+                    setCancelMessage({ type: "error", text: result.error });
+                    return;
+                  }
+                  setCancelMessage({
+                    type: "success",
+                    text: "Order cancelled successfully.",
+                  });
+                  await refresh();
+                  setTimeout(() => {
+                    setCancelId(null);
+                    setCancelMessage(null);
+                  }, 1200);
+                }}
+                className="rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-50"
+              >
+                {cancelPending ? "Cancelling..." : "Yes, Cancel Order"}
+              </button>
+            </div>
+          </div>
+        </div>
       ) : null}
     </>
   );
