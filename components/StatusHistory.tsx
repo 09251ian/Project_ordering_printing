@@ -20,12 +20,94 @@ function eventTimeLabel(remarks: string | null): string | null {
 export function StatusHistory({
   history,
   compact = false,
+  variant = "default",
 }: {
   history: HistoryRecord[];
   compact?: boolean;
+  variant?: "default" | "customer";
 }) {
+  const isCustomer = variant === "customer";
+
   if (history.length === 0) {
-    return <p className="text-sm text-zinc-500">No status history yet.</p>;
+    return (
+      <p
+        className={isCustomer ? "text-sm" : "text-sm text-zinc-500"}
+        style={isCustomer ? { color: "var(--tl-muted)" } : undefined}
+      >
+        No status history yet.
+      </p>
+    );
+  }
+
+  if (isCustomer) {
+    return (
+      <ol className="space-y-2">
+        {history.map((row) => {
+          const timeLabel = eventTimeLabel(row.remarks);
+          return (
+            <li
+              key={row.history_id}
+              style={{
+                borderRadius: 10,
+                border: "1px solid var(--tl-line)",
+                background: "rgba(36, 38, 43, 0.55)",
+                padding: "10px 12px",
+                fontSize: 13,
+              }}
+            >
+              <div
+                style={{
+                  display: "flex",
+                  flexWrap: "wrap",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  gap: 6,
+                  marginBottom: 4,
+                }}
+              >
+                <span
+                  style={{
+                    fontWeight: 600,
+                    color: "var(--tl-primary-soft)",
+                    fontSize: 13,
+                  }}
+                >
+                  {statusLabel(row.status)}
+                </span>
+                <span
+                  style={{
+                    fontSize: 11,
+                    color: "var(--tl-muted)",
+                  }}
+                >
+                  {timeLabel ? `${timeLabel} ` : ""}
+                  {formatDate(row.changed_at)}
+                </span>
+              </div>
+              {!compact ? (
+                <p style={{ fontSize: 11, color: "var(--tl-muted)", margin: 0 }}>
+                  {row.changed_by_name ?? "System"}
+                  {row.role_used ? ` (${row.role_used})` : ""}
+                </p>
+              ) : null}
+              {row.remarks ? (
+                <p
+                  style={{
+                    marginTop: 6,
+                    fontSize: 12,
+                    color: "var(--tl-text)",
+                    wordBreak: "break-word",
+                    whiteSpace: "pre-line",
+                  }}
+                >
+                  {row.remarks}
+                </p>
+              ) : null}
+            </li>
+          );
+        })}
+      </ol>
+    );
   }
 
   return (

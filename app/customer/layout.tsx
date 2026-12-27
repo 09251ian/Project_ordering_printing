@@ -1,48 +1,65 @@
+import type { Metadata } from "next";
 import Link from "next/link";
+import Image from "next/image";
+import { DM_Sans, Outfit } from "next/font/google";
 import { requireCustomer } from "@/lib/auth";
-import { logout } from "@/app/actions/auth";
-import NavLinks from "@/components/NavLinks";
+import { NotificationBell } from "@/components/customer/NotificationBell";
+import { CustomerBottomNav } from "@/components/customer/CustomerBottomNav";
+import "./customer.css";
 
 export const instant = false;
 
-const links = [
-  { href: "/customer", label: "Dashboard" },
-  { href: "/customer/orders", label: "My Orders" },
-];
+const dmSans = DM_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
+  variable: "--tl-font-body",
+});
+
+const outfit = Outfit({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
+  variable: "--tl-font-head",
+});
+
+export const metadata: Metadata = {
+  title: "PM GRAFICOS",
+};
 
 export default async function CustomerLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const session = await requireCustomer();
+  await requireCustomer();
 
   return (
-    <div className="flex min-h-screen flex-col">
-      <header className="border-b border-zinc-200 bg-white">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-3 px-4 py-3">
-          <Link href="/customer" className="text-lg font-bold">
-            Printing Shop
-          </Link>
-          <nav className="flex flex-1 flex-wrap items-center gap-1 text-sm">
-            <NavLinks links={links} />
-          </nav>
-          <div className="flex items-center gap-3 text-sm">
-            <span className="font-semibold">{session.name}</span>
-            <form action={logout}>
-              <button
-                type="submit"
-                className="rounded-lg border border-zinc-300 px-3 py-1.5 font-medium hover:bg-zinc-100"
-              >
-                Log out
-              </button>
-            </form>
+    <div className={`tl-app ${dmSans.variable} ${outfit.variable}`}>
+      <div className="tl-backdrop" aria-hidden="true" />
+      <div className="tl-grain" aria-hidden="true" />
+
+      <header className="tl-header">
+        <Link href="/customer" className="tl-brand">
+          <Image
+            src="/pm-graficos-logo.png"
+            alt="PM GRAFICOS"
+            width={1302}
+            height={927}
+            priority
+          />
+          <span className="tl-brand-name">PM GRAFICOS</span>
+        </Link>
+
+        <div className="tl-header-right">
+          <span className="tl-caption">CUSTOM PRINTING STUDIO</span>
+          <div className="tl-bell">
+            <NotificationBell />
           </div>
         </div>
       </header>
-      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6">
-        {children}
-      </main>
+
+      <main className="tl-main">{children}</main>
+
+      <CustomerBottomNav />
     </div>
   );
 }

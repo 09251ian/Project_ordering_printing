@@ -73,40 +73,58 @@ export function ReviewModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
+      className="tl-modal-backdrop"
       role="dialog"
       aria-modal="true"
+      onClick={onClose}
     >
-      <div className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-white p-5 shadow-2xl">
-        <div className="mb-3 flex items-center justify-between">
-          <h2 className="text-base font-bold">
+      <div
+        className="tl-modal"
+        onClick={(event) => event.stopPropagation()}
+      >
+        <div className="tl-modal-head">
+          <h2>
             Review {statusLabel(order.status)} — Order #{order.order_id}
           </h2>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg border border-zinc-300 px-3 py-1 text-sm hover:bg-zinc-100"
+            className="tl-button tl-button-ghost"
           >
             Close
           </button>
         </div>
 
         {namingData ? (
-          <div className="mb-3 space-y-3 rounded-xl border border-zinc-200 bg-zinc-50 p-4 text-sm">
-            <p className="font-semibold text-zinc-900">
-              Naming &amp; Sizing Details
-            </p>
+          <div className="tl-order-detail-section">
+            <h3>Naming &amp; Sizing Details</h3>
             <div>
-              <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-zinc-500">
+              <p
+                style={{
+                  fontSize: 10,
+                  fontWeight: 700,
+                  letterSpacing: 1.3,
+                  textTransform: "uppercase",
+                  color: "var(--tl-muted)",
+                  marginBottom: 6,
+                }}
+              >
                 Size Breakdown
               </p>
-              <div className="flex flex-wrap gap-2">
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
                 {Object.entries(namingData.sizes)
                   .filter(([, count]) => count > 0)
                   .map(([size, count]) => (
                     <span
                       key={size}
-                      className="rounded-lg bg-white px-2.5 py-1 font-medium text-zinc-800 ring-1 ring-zinc-200"
+                      style={{
+                        padding: "4px 10px",
+                        borderRadius: 8,
+                        background: "rgba(255,255,255,0.08)",
+                        fontSize: 13,
+                        color: "var(--tl-text)",
+                        border: "1px solid var(--tl-line)",
+                      }}
                     >
                       {size}: {count}
                     </span>
@@ -114,35 +132,41 @@ export function ReviewModal({
               </div>
             </div>
             {filledPieces.length > 0 ? (
-              <div className="overflow-x-auto">
-                <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-zinc-500">
+              <div style={{ overflowX: "auto", marginTop: 10 }}>
+                <p
+                  style={{
+                    fontSize: 10,
+                    fontWeight: 700,
+                    letterSpacing: 1.3,
+                    textTransform: "uppercase",
+                    color: "var(--tl-muted)",
+                    marginBottom: 6,
+                  }}
+                >
                   Per-Piece Details
                 </p>
-                <table className="w-full text-left text-sm">
+                <table style={{ width: "100%", fontSize: 12, textAlign: "left" }}>
                   <thead>
-                    <tr className="text-xs uppercase text-zinc-500">
-                      <th className="pb-1 pr-3">#</th>
-                      <th className="pb-1 pr-3">Size</th>
-                      <th className="pb-1 pr-3">Name</th>
-                      <th className="pb-1">Number</th>
+                    <tr style={{ color: "var(--tl-muted)", fontSize: 10, textTransform: "uppercase" }}>
+                      <th style={{ paddingBottom: 4, paddingRight: 10 }}>#</th>
+                      <th style={{ paddingBottom: 4, paddingRight: 10 }}>Size</th>
+                      <th style={{ paddingBottom: 4, paddingRight: 10 }}>Name</th>
+                      <th style={{ paddingBottom: 4 }}>Number</th>
                     </tr>
                   </thead>
                   <tbody>
                     {filledPieces.map((piece, index) => (
-                      <tr
-                        key={index}
-                        className="border-t border-zinc-200"
-                      >
-                        <td className="py-1 pr-3 text-zinc-500">
+                      <tr key={index} style={{ borderTop: "1px solid rgba(255,255,255,0.06)" }}>
+                        <td style={{ padding: "4px 10px 4px 0", color: "var(--tl-muted)" }}>
                           {index + 1}
                         </td>
-                        <td className="py-1 pr-3 font-medium text-zinc-800">
+                        <td style={{ padding: "4px 10px 4px 0", fontWeight: 500, color: "var(--tl-text)" }}>
                           {piece.size}
                         </td>
-                        <td className="py-1 pr-3 text-zinc-800">
+                        <td style={{ padding: "4px 10px 4px 0", color: "var(--tl-text)" }}>
                           {piece.name}
                         </td>
-                        <td className="py-1 text-zinc-800">
+                        <td style={{ padding: "4px 0", color: "var(--tl-text)" }}>
                           {piece.number}
                         </td>
                       </tr>
@@ -152,39 +176,62 @@ export function ReviewModal({
               </div>
             ) : null}
             {namingData.notes ? (
-              <p className="text-zinc-600">Notes: {namingData.notes}</p>
+              <p style={{ marginTop: 8, fontSize: 13, color: "var(--tl-muted)" }}>
+                Notes: {namingData.notes}
+              </p>
             ) : null}
           </div>
         ) : namingDetails ? (
-          <div className="mb-3 space-y-2 rounded-xl border border-zinc-200 bg-zinc-50 p-4 text-sm">
-            <p>
-              <span className="font-medium">Size:</span> {namingDetails.size}
+          <div className="tl-order-detail-section">
+            <p style={{ fontSize: 13, marginBottom: 4 }}>
+              <span style={{ fontWeight: 600 }}>Size:</span> {namingDetails.size}
             </p>
-            <p>
-              <span className="font-medium">Color:</span> {namingDetails.color}
+            <p style={{ fontSize: 13, marginBottom: 4 }}>
+              <span style={{ fontWeight: 600 }}>Color:</span> {namingDetails.color}
             </p>
-            <p>
-              <span className="font-medium">Name:</span> {namingDetails.name}
+            <p style={{ fontSize: 13, marginBottom: 4 }}>
+              <span style={{ fontWeight: 600 }}>Name:</span> {namingDetails.name}
             </p>
             {namingDetails.jerseyNumber ? (
-              <p>
-                <span className="font-medium">Jersey number:</span>{" "}
+              <p style={{ fontSize: 13, marginBottom: 4 }}>
+                <span style={{ fontWeight: 600 }}>Jersey number:</span>{" "}
                 {namingDetails.jerseyNumber}
               </p>
             ) : null}
           </div>
         ) : (
           <>
-            <div className="mb-3 flex min-h-48 items-center justify-center overflow-hidden rounded-xl border border-zinc-200 bg-zinc-50">
+            <div
+              style={{
+                marginBottom: 12,
+                display: "flex",
+                minHeight: 192,
+                alignItems: "center",
+                justifyContent: "center",
+                overflow: "hidden",
+                borderRadius: 12,
+                border: "1px solid var(--tl-line)",
+                background: "rgba(36,38,43,0.45)",
+              }}
+            >
               <img
                 src={imageUrl}
                 alt={`Uploaded ${statusLabel(order.status).toLowerCase()}`}
-                className="max-h-96 w-auto object-contain"
+                style={{ maxHeight: 384, width: "auto", objectFit: "contain" }}
               />
             </div>
 
             {note ? (
-              <p className="mb-3 rounded-lg bg-zinc-50 px-3 py-2 text-sm text-zinc-600">
+              <p
+                style={{
+                  marginBottom: 12,
+                  borderRadius: 8,
+                  background: "rgba(255,255,255,0.06)",
+                  padding: "8px 12px",
+                  fontSize: 13,
+                  color: "var(--tl-muted)",
+                }}
+              >
                 Note: {note}
               </p>
             ) : null}
@@ -196,21 +243,32 @@ export function ReviewModal({
           onChange={(event) => setComment(event.target.value)}
           rows={3}
           placeholder="Comment (required when rejecting)"
-          className="mb-3 w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm"
+          className="tl-chat-input"
+          style={{ width: "100%", marginBottom: 12 }}
         />
 
         {error ? (
-          <p className="mb-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+          <p
+            style={{
+              marginBottom: 12,
+              borderRadius: 8,
+              background: "rgba(248,113,113,0.14)",
+              padding: "8px 12px",
+              fontSize: 13,
+              color: "#fecaca",
+            }}
+          >
             {error}
           </p>
         ) : null}
 
-        <div className="flex justify-end gap-2">
+        <div style={{ display: "flex", justifyContent: "flex-end", gap: 8 }}>
           <button
             type="button"
             disabled={pending}
             onClick={handleReject}
-            className="rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-50"
+            className="tl-button tl-button-danger"
+            style={{ opacity: pending ? 0.5 : 1 }}
           >
             Reject
           </button>
@@ -218,7 +276,8 @@ export function ReviewModal({
             type="button"
             disabled={pending}
             onClick={handleApprove}
-            className="rounded-lg bg-green-600 px-4 py-2 text-sm font-semibold text-white hover:bg-green-700 disabled:opacity-50"
+            className="tl-button"
+            style={{ opacity: pending ? 0.5 : 1 }}
           >
             Approve
           </button>

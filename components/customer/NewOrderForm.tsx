@@ -12,11 +12,13 @@ export function NewOrderForm({
   fabrics,
   onSuccess,
   withCustomerName = false,
+  variant = "default",
 }: {
   products: ProductRecord[];
   fabrics: FabricRecord[];
   onSuccess?: () => void;
   withCustomerName?: boolean;
+  variant?: "default" | "customer";
 }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
@@ -29,6 +31,7 @@ export function NewOrderForm({
   const [deliveryType, setDeliveryType] = useState<DeliveryType>("PICKUP");
   const [location, setLocation] = useState("");
   const [design, setDesign] = useState<File | null>(null);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
 
   const selectedProduct = useMemo(
     () => products.find((p) => p.product_id === Number(productId)) ?? null,
@@ -106,8 +109,13 @@ export function NewOrderForm({
     });
   }
 
+  const isCustomer = variant === "customer";
+
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
+    <form
+      onSubmit={handleSubmit}
+      className={`space-y-4 ${isCustomer ? "tl-new-order-form" : ""}`}
+    >
       {withCustomerName ? (
         <div>
           <label
@@ -223,14 +231,39 @@ export function NewOrderForm({
         <label htmlFor="design" className="mb-1 block text-sm font-medium">
           Design reference image (optional)
         </label>
-        <input
-          id="design"
-          type="file"
-          accept="image/*"
-          onChange={(event) => setDesign(event.target.files?.[0] ?? null)}
-          className="block w-full text-sm"
-        />
-        <p className="mt-1 text-xs text-zinc-500">
+        <label className="tl-upload-area" htmlFor="design">
+          {previewUrl ? (
+            <img
+              src={previewUrl}
+              alt="Selected design preview"
+              className="tl-upload-preview"
+            />
+          ) : (
+            <>
+              <span style={{ fontSize: 28, color: "var(--tl-primary-soft)" }}>
+                ⤒
+              </span>
+              <span className="tl-upload-hint">
+                Tap to choose an image
+              </span>
+            </>
+          )}
+          <input
+            id="design"
+            type="file"
+            accept="image/*"
+            onChange={(event) => {
+              const file = event.target.files?.[0] ?? null;
+              setDesign(file);
+              if (previewUrl) URL.revokeObjectURL(previewUrl);
+              setPreviewUrl(file ? URL.createObjectURL(file) : null);
+            }}
+          />
+        </label>
+        {design ? (
+          <p className="tl-upload-filename">{design.name}</p>
+        ) : null}
+        <p className="tl-upload-hint">
           {withCustomerName
             ? "Every order starts with a mock up for the customer to review. You can add a design reference image to help the designer."
             : "Every order starts with a mock up for your review. You can add a design reference image to help the designer."}

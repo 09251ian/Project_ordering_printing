@@ -1,63 +1,107 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import Link from "next/link";
 import { login, type AuthState } from "@/app/actions/auth";
 
 const initialState: AuthState = {};
 
-export function LoginForm() {
+type LoginFormProps = {
+  onSwitch?: () => void;
+};
+
+export function LoginForm({ onSwitch }: LoginFormProps) {
   const [state, formAction, pending] = useActionState(login, initialState);
+  const [showPassword, setShowPassword] = useState(false);
+  const [showForgotHint, setShowForgotHint] = useState(false);
 
   return (
-    <form action={formAction} className="space-y-4">
-      <div>
-        <label htmlFor="email" className="mb-1 block text-sm font-medium">
-          Email
-        </label>
-        <input
-          id="email"
-          name="email"
-          type="email"
-          required
-          autoComplete="email"
-          className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm outline-none focus:border-zinc-500"
-        />
+    <>
+      <form action={formAction} className="tl-auth-form">
+        <div className="tl-auth-group">
+          <label htmlFor="signin-email">Email Address</label>
+          <input
+            id="signin-email"
+            name="email"
+            type="email"
+            placeholder="name@example.com"
+            required
+            autoComplete="email"
+          />
+        </div>
+
+        <div className="tl-auth-group">
+          <div className="tl-auth-password-label">
+            <label htmlFor="signin-password">Password</label>
+            <button
+              type="button"
+              className="tl-auth-link-button"
+              onClick={() => setShowForgotHint((value) => !value)}
+              aria-expanded={showForgotHint}
+            >
+              Forgot password?
+            </button>
+          </div>
+
+          <div className="tl-auth-password-input">
+            <input
+              id="signin-password"
+              name="password"
+              type={showPassword ? "text" : "password"}
+              placeholder="Enter your password"
+              required
+              autoComplete="current-password"
+            />
+            <button
+              type="button"
+              className="tl-auth-show-password"
+              onClick={() => setShowPassword((value) => !value)}
+              aria-label={showPassword ? "Hide password" : "Show password"}
+              title={showPassword ? "Hide password" : "Show password"}
+            >
+              {showPassword ? "Hide" : "Show"}
+            </button>
+          </div>
+
+          {showForgotHint ? (
+            <p className="tl-auth-hint" role="status">
+              Password resets are handled by the studio staff. Please contact the
+              shop to reset your password.
+            </p>
+          ) : null}
+        </div>
+
+        {state.error ? (
+          <p className="tl-auth-error" role="alert">
+            {state.error}
+          </p>
+        ) : null}
+
+        <button type="submit" disabled={pending} className="tl-auth-submit">
+          {pending ? (
+            "Signing in..."
+          ) : (
+            <>
+              Sign In <span aria-hidden="true">→</span>
+            </>
+          )}
+        </button>
+      </form>
+
+      <div className="tl-auth-card-footer">
+        <span>Don&apos;t have an account?</span>
+        {onSwitch ? (
+          <button
+            type="button"
+            className="tl-auth-link-button"
+            onClick={onSwitch}
+          >
+            Create account
+          </button>
+        ) : (
+          <Link href="/register">Create account</Link>
+        )}
       </div>
-      <div>
-        <label htmlFor="password" className="mb-1 block text-sm font-medium">
-          Password
-        </label>
-        <input
-          id="password"
-          name="password"
-          type="password"
-          required
-          autoComplete="current-password"
-          className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm outline-none focus:border-zinc-500"
-        />
-      </div>
-
-      {state.error ? (
-        <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
-          {state.error}
-        </p>
-      ) : null}
-
-      <button
-        type="submit"
-        disabled={pending}
-        className="w-full rounded-lg bg-zinc-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-zinc-700 disabled:opacity-50"
-      >
-        {pending ? "Signing in..." : "Sign in"}
-      </button>
-
-      <p className="text-center text-sm text-zinc-600">
-        New customer?{" "}
-        <Link href="/register" className="font-medium text-zinc-900 underline">
-          Create an account
-        </Link>
-      </p>
-    </form>
+    </>
   );
 }

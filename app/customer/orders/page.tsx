@@ -3,7 +3,6 @@ import { requireCustomer } from "@/lib/auth";
 import { getChatManagers, getCustomerOrdersPoll } from "@/lib/poll-data";
 import { CustomerOrdersList } from "@/components/customer/CustomerOrdersList";
 import { NewOrderModal } from "@/components/customer/NewOrderModal";
-import { NotificationBell } from "@/components/customer/NotificationBell";
 import type { FabricRecord, ProductRecord } from "@/lib/types";
 
 export const instant = false;
@@ -29,18 +28,15 @@ export default async function CustomerOrdersPage() {
 
   return (
     <div>
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+      <div className="tl-page-head">
         <div>
-          <h1 className="text-2xl font-bold">My Orders</h1>
-          <p className="text-sm text-zinc-600">
-            Track your approved orders, mockups, and production progress.
-          </p>
+          <span className="tl-eyebrow">YOUR ACTIVITY</span>
+          <h1>Your Orders.</h1>
+          <p>Track your approved orders, mockups, and production progress.</p>
         </div>
-        <div className="flex items-center gap-2">
-          <NotificationBell />
-          <NewOrderModal products={products} fabrics={fabrics} />
-        </div>
+        <NewOrderModal products={products} fabrics={fabrics} variant="customer" />
       </div>
+
       <CustomerOrdersList
         initialOrders={orders}
         products={products}

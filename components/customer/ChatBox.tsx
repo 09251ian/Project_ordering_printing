@@ -73,13 +73,11 @@ function ChatThread({
 
   return (
     <div className="space-y-2">
-      <div className="h-64 space-y-2 overflow-y-auto rounded-xl border border-zinc-200 bg-zinc-50 p-3">
+      <div className="tl-chat-thread">
         {messages === undefined ? (
-          <p className="py-8 text-center text-sm text-zinc-500">
-            Loading messages...
-          </p>
+          <p className="tl-chat-empty">Loading messages...</p>
         ) : list.length === 0 ? (
-          <p className="py-8 text-center text-sm text-zinc-500">
+          <p className="tl-chat-empty">
             No messages yet. Send a message to {managerName}.
           </p>
         ) : (
@@ -88,30 +86,18 @@ function ChatThread({
             return (
               <div
                 key={message.message_id}
-                className={`flex ${mine ? "justify-end" : "justify-start"}`}
+                className={`flex ${mine ? "justify-end" : "justify-start"} mb-2`}
               >
                 <div
-                  className={
-                    mine
-                      ? "max-w-[80%] rounded-xl bg-zinc-900 px-3 py-1.5 text-sm text-white"
-                      : "max-w-[80%] rounded-xl bg-white px-3 py-1.5 text-sm text-zinc-800 ring-1 ring-zinc-200"
-                  }
+                  className={`tl-chat-bubble ${mine ? "mine" : "theirs"}`}
                 >
                   {!mine && message.sender_name ? (
-                    <p className="text-[11px] font-semibold text-zinc-500">
-                      {message.sender_name}
-                    </p>
+                    <p className="tl-chat-sender">{message.sender_name}</p>
                   ) : null}
                   <p className="whitespace-pre-line break-words">
                     {message.body}
                   </p>
-                  <p
-                    className={
-                      mine
-                        ? "mt-1 text-[10px] text-zinc-300"
-                        : "mt-1 text-[10px] text-zinc-400"
-                    }
-                  >
+                  <p className="tl-chat-time">
                     {new Date(message.created_at).toLocaleTimeString([], {
                       hour: "2-digit",
                       minute: "2-digit",
@@ -125,22 +111,22 @@ function ChatThread({
         <div ref={bottomRef} />
       </div>
 
-      {error ? <p className="text-xs text-red-600">{error}</p> : null}
-      {sendError ? <p className="text-xs text-red-600">{sendError}</p> : null}
+      {error ? <p className="tl-chat-error">{error}</p> : null}
+      {sendError ? <p className="tl-chat-error">{sendError}</p> : null}
 
-      <form onSubmit={handleSubmit} className="flex gap-2">
+      <form onSubmit={handleSubmit} className="flex gap-2 mt-2">
         <input
           type="text"
           value={text}
           onChange={(event) => setText(event.target.value)}
           disabled={pending}
           placeholder={`Message ${managerName}`}
-          className="min-w-0 flex-1 rounded-lg border border-zinc-300 px-3 py-2 text-sm disabled:opacity-50"
+          className="tl-chat-input min-w-0 flex-1 disabled:opacity-50"
         />
         <button
           type="submit"
           disabled={pending}
-          className="rounded-lg bg-zinc-900 px-4 py-2 text-sm font-semibold text-white hover:bg-zinc-700 disabled:opacity-50"
+          className="tl-chat-send disabled:opacity-50"
         >
           Send
         </button>
@@ -167,18 +153,16 @@ export function ChatBox({
     managers.find((manager) => manager.user_id === selectedId) ?? managers[0];
 
   return (
-    <section className="mt-6 rounded-xl border border-zinc-200 bg-white p-4 shadow-sm">
+    <section className="tl-chat-shell">
       {showHeader ? (
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-sm font-bold uppercase tracking-wide text-zinc-500">
-            Chat with Manager
-          </h2>
+        <div className="tl-chat-head">
+          <h2>Chat with Manager</h2>
           {managers.length > 1 && selectedManager ? (
             <select
               value={selectedManager.user_id}
               onChange={(event) => setSelectedId(Number(event.target.value))}
               aria-label="Select manager"
-              className="rounded-lg border border-zinc-300 bg-white px-2 py-1.5 text-sm"
+              className="tl-chat-select"
             >
               {managers.map((manager) => (
                 <option key={manager.user_id} value={manager.user_id}>
@@ -199,7 +183,7 @@ export function ChatBox({
           orderId={orderId}
         />
       ) : (
-        <p className="text-sm text-zinc-500">
+        <p className="tl-chat-empty">
           No manager account is available right now.
         </p>
       )}
