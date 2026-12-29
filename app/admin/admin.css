@@ -275,3 +275,84 @@
     transition-duration: .01ms !important;
   }
 }
+
+
+/* Rendering safeguards and motion polish for the existing Admin pages. */
+.pg-admin,
+.pg-admin-main,
+.pg-admin-content {
+  min-width: 0;
+}
+.pg-admin-main {
+  flex: 1 1 auto;
+}
+.pg-admin-content {
+  box-sizing: border-box;
+}
+.pg-admin-content > * {
+  animation: pg-admin-page-enter 420ms cubic-bezier(.2,.75,.25,1) both;
+}
+.pg-admin-content .space-y-6 > :first-child h1,
+.pg-admin-content h1 {
+  margin-bottom: 5px;
+}
+.pg-admin-content .space-y-6 > :first-child p {
+  max-width: 760px;
+}
+.pg-admin-content .grid > * {
+  animation: pg-admin-card-enter 460ms cubic-bezier(.2,.75,.25,1) both;
+}
+.pg-admin-content .grid > :nth-child(2) { animation-delay: 45ms; }
+.pg-admin-content .grid > :nth-child(3) { animation-delay: 90ms; }
+.pg-admin-content .grid > :nth-child(4) { animation-delay: 135ms; }
+.pg-admin-content .grid > :nth-child(5) { animation-delay: 180ms; }
+.pg-admin-content .grid > :nth-child(6) { animation-delay: 225ms; }
+.pg-admin-content .overflow-x-auto {
+  max-width: 100%;
+  scrollbar-width: thin;
+  scrollbar-color: #c8d8cd transparent;
+}
+.pg-admin-content table th,
+.pg-admin-content table td {
+  vertical-align: middle;
+}
+.pg-admin-content button,
+.pg-admin-content a {
+  -webkit-tap-highlight-color: transparent;
+}
+.pg-admin-content .admin-light.tl-app {
+  width: 100%;
+  overflow: visible;
+}
+.pg-admin-content .admin-light .tl-order-card:focus-within {
+  border-color: #8bb79a;
+  box-shadow: 0 0 0 3px rgba(11,118,89,.1);
+}
+.pg-admin-nav-link:focus-visible,
+.pg-admin-brand:focus-visible,
+.pg-admin-logout:focus-visible {
+  outline: 3px solid rgba(220,239,225,.75);
+  outline-offset: 3px;
+}
+@keyframes pg-admin-page-enter {
+  from { opacity: 0; transform: translateY(9px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes pg-admin-card-enter {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (max-width: 680px) {
+  .pg-admin-content .grid > * {
+    animation-duration: 360ms;
+  }
+  .pg-admin-content table {
+    min-width: 560px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pg-admin-content > *,
+  .pg-admin-content .grid > * {
+    animation: none !important;
+  }
+}
