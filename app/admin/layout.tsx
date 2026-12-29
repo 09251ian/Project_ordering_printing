@@ -2,7 +2,8 @@ import Link from "next/link";
 import { getSession, getStaffRoles } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { logout } from "@/app/actions/auth";
-import NavLinks from "@/components/NavLinks";
+import AdminNavLinks from "@/components/admin/AdminNavLinks";
+import "./admin.css";
 
 export const instant = false;
 
@@ -43,36 +44,49 @@ export default async function AdminLayout({
   const links = isManager ? managerLinks : adminLinks;
 
   return (
-    <div className="flex min-h-screen flex-col">
-      <header className="border-b border-zinc-200 bg-white">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-3 px-4 py-3">
-          <Link href="/admin/ordered-items" className="text-lg font-bold">
-            Printing Shop Admin
-          </Link>
-          <nav className="flex flex-1 flex-wrap items-center gap-1 text-sm">
-            <NavLinks links={links} />
-          </nav>
-          <div className="flex items-center gap-3 text-sm">
-            <div className="text-right">
-              <p className="font-semibold">{session.name}</p>
-              <p className="text-xs text-zinc-500">
-                {isManager ? "MANAGER" : "ADMIN"}
-              </p>
+    <div className="pg-admin">
+      <aside className="pg-admin-sidebar">
+        <Link href="/admin" className="pg-admin-brand" aria-label="PM GRAFICOS Admin home">
+          <span className="pg-admin-brand-mark">PM</span>
+          <span className="pg-admin-brand-copy">
+            <strong>PM GRAFICOS</strong>
+            <small>ADMINISTRATION</small>
+          </span>
+        </Link>
+
+        <div className="pg-admin-sidebar-label">WORKSPACE</div>
+        <AdminNavLinks links={links} />
+
+        <div className="pg-admin-sidebar-footer">
+          <span className="pg-admin-footer-dot" />
+          <span>{isManager ? "MANAGER ACCESS" : "ADMIN WORKSPACE"}</span>
+        </div>
+      </aside>
+
+      <div className="pg-admin-main">
+        <header className="pg-admin-topbar">
+          <div className="pg-admin-topbar-heading">
+            <span className="pg-admin-eyebrow">PM GRAFICOS / WORKSPACE</span>
+            <strong>{isManager ? "Production overview" : "Management overview"}</strong>
+          </div>
+          <div className="pg-admin-user">
+            <div className="pg-admin-avatar" aria-hidden="true">
+              {session.name.trim().slice(0, 1).toUpperCase()}
+            </div>
+            <div className="pg-admin-user-copy">
+              <strong>{session.name}</strong>
+              <span>{isManager ? "MANAGER" : "ADMIN"}</span>
             </div>
             <form action={logout}>
-              <button
-                type="submit"
-                className="rounded-lg border border-zinc-300 px-3 py-1.5 font-medium hover:bg-zinc-100"
-              >
+              <button type="submit" className="pg-admin-logout">
                 Log out
               </button>
             </form>
           </div>
-        </div>
-      </header>
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6">
-        {children}
-      </main>
+        </header>
+
+        <main className="pg-admin-content">{children}</main>
+      </div>
     </div>
   );
 }
