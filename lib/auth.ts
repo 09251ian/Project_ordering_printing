@@ -23,7 +23,12 @@ export type Session = {
   role: SystemRole;
 };
 
-export async function createSession(user: Session): Promise<void> {
+export async function createSession(
+  user: Session,
+  options?: { remember?: boolean }
+): Promise<void> {
+  const remember = options?.remember ?? true;
+  const sessionLifetime = remember ? COOKIE_MAX_AGE : 60 * 60 * 12;
   const token = await new SignJWT({
     userId: user.userId,
     name: user.name,
@@ -32,7 +37,7 @@ export async function createSession(user: Session): Promise<void> {
   })
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
-    .setExpirationTime(`${COOKIE_MAX_AGE}s`)
+    .setExpirationTime(`${sessionLifetime}s`)
     .sign(getSecret());
 
   const store = await cookies();
@@ -41,7 +46,7 @@ export async function createSession(user: Session): Promise<void> {
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production",
     path: "/",
-    maxAge: COOKIE_MAX_AGE,
+    ...(remember ? { maxAge: COOKIE_MAX_AGE } : {}),
   });
 }
 

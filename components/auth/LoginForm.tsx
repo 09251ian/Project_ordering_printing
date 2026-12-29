@@ -2,7 +2,15 @@
 
 import { useActionState, useState } from "react";
 import Link from "next/link";
+import {
+  AlertCircle,
+  Eye,
+  EyeOff,
+  Lock,
+  Mail,
+} from "lucide-react";
 import { login, type AuthState } from "@/app/actions/auth";
+import { ForgotPasswordPanel } from "./ForgotPasswordPanel";
 
 const initialState: AuthState = {};
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -14,6 +22,7 @@ type LoginErrors = {
 
 type LoginFormProps = {
   onSwitch?: () => void;
+  idPrefix?: string;
 };
 
 function validateEmail(value: string): string {
@@ -29,13 +38,23 @@ function validatePassword(value: string): string {
   return "";
 }
 
-export function LoginForm({ onSwitch }: LoginFormProps) {
+export function LoginForm({
+  onSwitch,
+  idPrefix = "signin",
+}: LoginFormProps) {
   const [state, formAction, pending] = useActionState(login, initialState);
   const [showPassword, setShowPassword] = useState(false);
-  const [showForgotHint, setShowForgotHint] = useState(false);
+  const [forgotOpen, setForgotOpen] = useState(false);
+  const [remember, setRemember] = useState(true);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [errors, setErrors] = useState<LoginErrors>({});
+
+  const emailId = `${idPrefix}-email`;
+  const emailErrorId = `${idPrefix}-email-error`;
+  const passwordId = `${idPrefix}-password`;
+  const passwordErrorId = `${idPrefix}-password-error`;
+  const rememberId = `${idPrefix}-remember`;
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     const nextErrors: LoginErrors = {
@@ -47,11 +66,15 @@ export function LoginForm({ onSwitch }: LoginFormProps) {
     if (nextErrors.email || nextErrors.password) {
       event.preventDefault();
       if (nextErrors.email) {
-        document.getElementById("signin-email")?.focus();
+        document.getElementById(emailId)?.focus();
       } else {
-        document.getElementById("signin-password")?.focus();
+        document.getElementById(passwordId)?.focus();
       }
     }
+  }
+
+  if (forgotOpen) {
+    return <ForgotPasswordPanel onBack={() => setForgotOpen(false)} />;
   }
 
   return (
@@ -63,60 +86,54 @@ export function LoginForm({ onSwitch }: LoginFormProps) {
         onSubmit={handleSubmit}
       >
         <div className="tl-auth-group">
-          <label htmlFor="signin-email">Email Address</label>
-          <input
-            id="signin-email"
-            name="email"
-            type="email"
-            placeholder="name@example.com"
-            required
-            autoComplete="email"
-            value={email}
-            onChange={(event) => {
-              setEmail(event.target.value);
-              if (errors.email) {
-                setErrors((previous) => ({ ...previous, email: undefined }));
+          <label htmlFor={emailId}>Email Address</label>
+          <div className="tl-auth-input-wrap">
+            <span className="tl-auth-input-icon" aria-hidden="true">
+              <Mail />
+            </span>
+            <input
+              id={emailId}
+              name="email"
+              type="email"
+              placeholder="Email address"
+              required
+              autoComplete="email"
+              value={email}
+              onChange={(event) => {
+                setEmail(event.target.value);
+                if (errors.email) {
+                  setErrors((previous) => ({ ...previous, email: undefined }));
+                }
+              }}
+              onBlur={() =>
+                setErrors((previous) => ({
+                  ...previous,
+                  email: validateEmail(email) || undefined,
+                }))
               }
-            }}
-            onBlur={() =>
-              setErrors((previous) => ({
-                ...previous,
-                email: validateEmail(email) || undefined,
-              }))
-            }
-            aria-invalid={errors.email ? true : undefined}
-            aria-describedby={errors.email ? "signin-email-error" : undefined}
-          />
+              aria-invalid={errors.email ? true : undefined}
+              aria-describedby={errors.email ? emailErrorId : undefined}
+            />
+          </div>
           {errors.email ? (
-            <p
-              id="signin-email-error"
-              className="tl-auth-field-error"
-              role="alert"
-            >
-              {errors.email}
+            <p id={emailErrorId} className="tl-auth-field-error" role="alert">
+              <AlertCircle aria-hidden="true" />
+              <span>{errors.email}</span>
             </p>
           ) : null}
         </div>
 
         <div className="tl-auth-group">
-          <div className="tl-auth-password-label">
-            <label htmlFor="signin-password">Password</label>
-            <button
-              type="button"
-              className="tl-auth-link-button"
-              onClick={() => setShowForgotHint((value) => !value)}
-              aria-expanded={showForgotHint}
-            >
-              Forgot password?
-            </button>
-          </div>
-
-          <div className="tl-auth-password-input">
+          <label htmlFor={passwordId}>Password</label>
+          <div className="tl-auth-password-input tl-auth-input-wrap">
+            <span className="tl-auth-input-icon" aria-hidden="true">
+              <Lock />
+            </span>
             <input
-              id="signin-password"
+              id={passwordId}
               name="password"
               type={showPassword ? "text" : "password"}
-              placeholder="Enter your password"
+              placeholder="Password"
               required
               autoComplete="current-password"
               value={password}
@@ -137,7 +154,7 @@ export function LoginForm({ onSwitch }: LoginFormProps) {
               }
               aria-invalid={errors.password ? true : undefined}
               aria-describedby={
-                errors.password ? "signin-password-error" : undefined
+                errors.password ? passwordErrorId : undefined
               }
             />
             <button
@@ -147,26 +164,45 @@ export function LoginForm({ onSwitch }: LoginFormProps) {
               aria-label={showPassword ? "Hide password" : "Show password"}
               title={showPassword ? "Hide password" : "Show password"}
             >
-              {showPassword ? "Hide" : "Show"}
+              {showPassword ? (
+                <Eye aria-hidden="true" />
+              ) : (
+                <EyeOff aria-hidden="true" />
+              )}
             </button>
           </div>
 
           {errors.password ? (
             <p
-              id="signin-password-error"
+              id={passwordErrorId}
               className="tl-auth-field-error"
               role="alert"
             >
-              {errors.password}
+              <AlertCircle aria-hidden="true" />
+              <span>{errors.password}</span>
             </p>
           ) : null}
+        </div>
 
-          {showForgotHint ? (
-            <p className="tl-auth-hint" role="status">
-              Password resets are handled by the studio staff. Please contact the
-              shop to reset your password.
-            </p>
-          ) : null}
+        <div className="tl-auth-options-row">
+          <label className="tl-auth-remember" htmlFor={rememberId}>
+            <input
+              id={rememberId}
+              type="checkbox"
+              name="remember"
+              value="true"
+              checked={remember}
+              onChange={(event) => setRemember(event.target.checked)}
+            />
+            <span>Keep me signed in</span>
+          </label>
+          <button
+            type="button"
+            className="tl-auth-link-button tl-auth-forgot-link"
+            onClick={() => setForgotOpen(true)}
+          >
+            Forgot Password?
+          </button>
         </div>
 
         {state.error ? (
@@ -175,29 +211,42 @@ export function LoginForm({ onSwitch }: LoginFormProps) {
           </p>
         ) : null}
 
-        <button type="submit" disabled={pending} className="tl-auth-submit">
+        <button
+          type="submit"
+          disabled={pending}
+          className="tl-auth-submit"
+          aria-busy={pending || undefined}
+        >
           {pending ? (
-            "Signing in..."
+            <>
+              <span className="tl-auth-spinner" aria-hidden="true" />
+              Signing in...
+            </>
           ) : (
             <>
-              Sign In <span aria-hidden="true">→</span>
+              Sign In <span className="tl-auth-submit-arrow" aria-hidden="true">→</span>
             </>
           )}
         </button>
       </form>
 
       <div className="tl-auth-card-footer">
-        <span>Don&apos;t have an account?</span>
+        <span className="tl-auth-footer-mobile">New to PM GRAFICOS?</span>
+        <span className="tl-auth-footer-desktop">Don&apos;t have an account?</span>
         {onSwitch ? (
           <button
             type="button"
             className="tl-auth-link-button"
             onClick={onSwitch}
           >
-            Sign Up
+            <span className="tl-auth-footer-mobile">Create an account</span>
+            <span className="tl-auth-footer-desktop">Sign Up</span>
           </button>
         ) : (
-          <Link href="/register">Sign Up</Link>
+          <Link href="/register">
+            <span className="tl-auth-footer-mobile">Create an account</span>
+            <span className="tl-auth-footer-desktop">Sign Up</span>
+          </Link>
         )}
       </div>
     </>

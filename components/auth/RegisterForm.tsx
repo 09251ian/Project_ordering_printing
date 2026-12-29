@@ -2,6 +2,14 @@
 
 import { useActionState, useState } from "react";
 import Link from "next/link";
+import {
+  AlertCircle,
+  Eye,
+  EyeOff,
+  Lock,
+  Mail,
+  User,
+} from "lucide-react";
 import { register, type AuthState } from "@/app/actions/auth";
 
 const initialState: AuthState = {};
@@ -16,6 +24,7 @@ type RegisterErrors = {
 
 type RegisterFormProps = {
   onSwitch?: () => void;
+  idPrefix?: string;
 };
 
 const STRENGTH_LABELS = ["", "Weak", "Fair", "Good", "Strong"];
@@ -61,7 +70,10 @@ function validateConfirmPassword(
   return "";
 }
 
-export function RegisterForm({ onSwitch }: RegisterFormProps) {
+export function RegisterForm({
+  onSwitch,
+  idPrefix = "signup",
+}: RegisterFormProps) {
   const [state, formAction, pending] = useActionState(register, initialState);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
@@ -71,6 +83,16 @@ export function RegisterForm({ onSwitch }: RegisterFormProps) {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [confirmTouched, setConfirmTouched] = useState(false);
   const [errors, setErrors] = useState<RegisterErrors>({});
+
+  const nameId = `${idPrefix}-name`;
+  const nameErrorId = `${idPrefix}-name-error`;
+  const emailId = `${idPrefix}-email`;
+  const emailErrorId = `${idPrefix}-email-error`;
+  const passwordId = `${idPrefix}-password`;
+  const passwordErrorId = `${idPrefix}-password-error`;
+  const strengthId = `${idPrefix}-password-strength`;
+  const confirmId = `${idPrefix}-confirmPassword`;
+  const confirmErrorId = `${idPrefix}-confirmPassword-error`;
 
   const strengthScore = getPasswordStrength(password);
   const confirmError =
@@ -96,12 +118,10 @@ export function RegisterForm({ onSwitch }: RegisterFormProps) {
       nextErrors.confirmPassword
     ) {
       event.preventDefault();
-      if (nextErrors.name) document.getElementById("signup-name")?.focus();
-      else if (nextErrors.email)
-        document.getElementById("signup-email")?.focus();
-      else if (nextErrors.password)
-        document.getElementById("signup-password")?.focus();
-      else document.getElementById("signup-confirmPassword")?.focus();
+      if (nextErrors.name) document.getElementById(nameId)?.focus();
+      else if (nextErrors.email) document.getElementById(emailId)?.focus();
+      else if (nextErrors.password) document.getElementById(passwordId)?.focus();
+      else document.getElementById(confirmId)?.focus();
     }
   }
 
@@ -114,82 +134,89 @@ export function RegisterForm({ onSwitch }: RegisterFormProps) {
         onSubmit={handleSubmit}
       >
         <div className="tl-auth-group">
-          <label htmlFor="signup-name">Full Name</label>
-          <input
-            id="signup-name"
-            name="name"
-            type="text"
-            placeholder="Enter your full name"
-            required
-            autoComplete="name"
-            value={name}
-            onChange={(event) => {
-              setName(event.target.value);
-              if (errors.name) {
-                setErrors((previous) => ({ ...previous, name: undefined }));
-              }
-            }}
-            onBlur={() =>
-              setErrors((previous) => ({
-                ...previous,
-                name: validateName(name) || undefined,
-              }))
-            }
-            aria-invalid={errors.name ? true : undefined}
-            aria-describedby={errors.name ? "signup-name-error" : undefined}
-          />
-          {errors.name ? (
-            <p
-              id="signup-name-error"
-              className="tl-auth-field-error"
-              role="alert"
-            >
-              {errors.name}
-            </p>
-          ) : null}
-        </div>
-
-        <div className="tl-auth-group">
-          <label htmlFor="signup-email">Email (Gmail)</label>
-          <input
-            id="signup-email"
-            name="email"
-            type="email"
-            placeholder="name@gmail.com"
-            required
-            autoComplete="email"
-            value={email}
-            onChange={(event) => {
-              setEmail(event.target.value);
-              if (errors.email) {
-                setErrors((previous) => ({ ...previous, email: undefined }));
-              }
-            }}
-            onBlur={() =>
-              setErrors((previous) => ({
-                ...previous,
-                email: validateEmail(email) || undefined,
-              }))
-            }
-            aria-invalid={errors.email ? true : undefined}
-            aria-describedby={errors.email ? "signup-email-error" : undefined}
-          />
-          {errors.email ? (
-            <p
-              id="signup-email-error"
-              className="tl-auth-field-error"
-              role="alert"
-            >
-              {errors.email}
-            </p>
-          ) : null}
-        </div>
-
-        <div className="tl-auth-group">
-          <label htmlFor="signup-password">Password</label>
-          <div className="tl-auth-password-input">
+          <label htmlFor={nameId}>Full Name</label>
+          <div className="tl-auth-input-wrap">
+            <span className="tl-auth-input-icon" aria-hidden="true">
+              <User />
+            </span>
             <input
-              id="signup-password"
+              id={nameId}
+              name="name"
+              type="text"
+              placeholder="Full name"
+              required
+              autoComplete="name"
+              value={name}
+              onChange={(event) => {
+                setName(event.target.value);
+                if (errors.name) {
+                  setErrors((previous) => ({ ...previous, name: undefined }));
+                }
+              }}
+              onBlur={() =>
+                setErrors((previous) => ({
+                  ...previous,
+                  name: validateName(name) || undefined,
+                }))
+              }
+              aria-invalid={errors.name ? true : undefined}
+              aria-describedby={errors.name ? nameErrorId : undefined}
+            />
+          </div>
+          {errors.name ? (
+            <p id={nameErrorId} className="tl-auth-field-error" role="alert">
+              <AlertCircle aria-hidden="true" />
+              <span>{errors.name}</span>
+            </p>
+          ) : null}
+        </div>
+
+        <div className="tl-auth-group">
+          <label htmlFor={emailId}>Email (Gmail)</label>
+          <div className="tl-auth-input-wrap">
+            <span className="tl-auth-input-icon" aria-hidden="true">
+              <Mail />
+            </span>
+            <input
+              id={emailId}
+              name="email"
+              type="email"
+              placeholder="name@gmail.com"
+              required
+              autoComplete="email"
+              value={email}
+              onChange={(event) => {
+                setEmail(event.target.value);
+                if (errors.email) {
+                  setErrors((previous) => ({ ...previous, email: undefined }));
+                }
+              }}
+              onBlur={() =>
+                setErrors((previous) => ({
+                  ...previous,
+                  email: validateEmail(email) || undefined,
+                }))
+              }
+              aria-invalid={errors.email ? true : undefined}
+              aria-describedby={errors.email ? emailErrorId : undefined}
+            />
+          </div>
+          {errors.email ? (
+            <p id={emailErrorId} className="tl-auth-field-error" role="alert">
+              <AlertCircle aria-hidden="true" />
+              <span>{errors.email}</span>
+            </p>
+          ) : null}
+        </div>
+
+        <div className="tl-auth-group">
+          <label htmlFor={passwordId}>Password</label>
+          <div className="tl-auth-password-input tl-auth-input-wrap">
+            <span className="tl-auth-input-icon" aria-hidden="true">
+              <Lock />
+            </span>
+            <input
+              id={passwordId}
               name="password"
               type={showPassword ? "text" : "password"}
               placeholder="Create a password"
@@ -215,9 +242,9 @@ export function RegisterForm({ onSwitch }: RegisterFormProps) {
               aria-invalid={errors.password ? true : undefined}
               aria-describedby={
                 errors.password
-                  ? "signup-password-error"
+                  ? passwordErrorId
                   : strengthScore > 0
-                    ? "signup-password-strength"
+                    ? strengthId
                     : undefined
               }
             />
@@ -228,23 +255,28 @@ export function RegisterForm({ onSwitch }: RegisterFormProps) {
               aria-label={showPassword ? "Hide password" : "Show password"}
               title={showPassword ? "Hide password" : "Show password"}
             >
-              {showPassword ? "Hide" : "Show"}
+              {showPassword ? (
+                <Eye aria-hidden="true" />
+              ) : (
+                <EyeOff aria-hidden="true" />
+              )}
             </button>
           </div>
 
           {errors.password ? (
             <p
-              id="signup-password-error"
+              id={passwordErrorId}
               className="tl-auth-field-error"
               role="alert"
             >
-              {errors.password}
+              <AlertCircle aria-hidden="true" />
+              <span>{errors.password}</span>
             </p>
           ) : null}
 
           {password ? (
             <div
-              id="signup-password-strength"
+              id={strengthId}
               className="tl-auth-strength"
               data-level={strengthScore}
               role="status"
@@ -267,13 +299,16 @@ export function RegisterForm({ onSwitch }: RegisterFormProps) {
         </div>
 
         <div className="tl-auth-group">
-          <label htmlFor="signup-confirmPassword">Confirm Password</label>
-          <div className="tl-auth-password-input">
+          <label htmlFor={confirmId}>Confirm Password</label>
+          <div className="tl-auth-password-input tl-auth-input-wrap">
+            <span className="tl-auth-input-icon" aria-hidden="true">
+              <Lock />
+            </span>
             <input
-              id="signup-confirmPassword"
+              id={confirmId}
               name="confirmPassword"
               type={showConfirm ? "text" : "password"}
-              placeholder="Confirm your password"
+              placeholder="Confirm password"
               required
               minLength={6}
               autoComplete="new-password"
@@ -297,9 +332,7 @@ export function RegisterForm({ onSwitch }: RegisterFormProps) {
                 }));
               }}
               aria-invalid={confirmError ? true : undefined}
-              aria-describedby={
-                confirmError ? "signup-confirmPassword-error" : undefined
-              }
+              aria-describedby={confirmError ? confirmErrorId : undefined}
             />
             <button
               type="button"
@@ -308,16 +341,21 @@ export function RegisterForm({ onSwitch }: RegisterFormProps) {
               aria-label={showConfirm ? "Hide password" : "Show password"}
               title={showConfirm ? "Hide password" : "Show password"}
             >
-              {showConfirm ? "Hide" : "Show"}
+              {showConfirm ? (
+                <Eye aria-hidden="true" />
+              ) : (
+                <EyeOff aria-hidden="true" />
+              )}
             </button>
           </div>
           {confirmError ? (
             <p
-              id="signup-confirmPassword-error"
+              id={confirmErrorId}
               className="tl-auth-field-error"
               role="alert"
             >
-              {confirmError}
+              <AlertCircle aria-hidden="true" />
+              <span>{confirmError}</span>
             </p>
           ) : null}
         </div>
@@ -328,12 +366,20 @@ export function RegisterForm({ onSwitch }: RegisterFormProps) {
           </p>
         ) : null}
 
-        <button type="submit" disabled={pending} className="tl-auth-submit">
+        <button
+          type="submit"
+          disabled={pending}
+          className="tl-auth-submit"
+          aria-busy={pending || undefined}
+        >
           {pending ? (
-            "Creating account..."
+            <>
+              <span className="tl-auth-spinner" aria-hidden="true" />
+              Creating account...
+            </>
           ) : (
             <>
-              Create Account <span aria-hidden="true">→</span>
+              Create Account <span className="tl-auth-submit-arrow" aria-hidden="true">→</span>
             </>
           )}
         </button>

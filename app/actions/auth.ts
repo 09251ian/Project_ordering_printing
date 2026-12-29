@@ -14,6 +14,7 @@ export async function login(
 ): Promise<AuthState> {
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const password = String(formData.get("password") ?? "");
+  const remember = formData.get("remember") === "true";
 
   if (!email || !password) {
     return { error: "Email and password are required." };
@@ -50,12 +51,12 @@ export async function login(
     return { error: "Login failed. Please try again." };
   }
 
-  await createSession(sessionUser);
+  await createSession(sessionUser, { remember });
   redirect(
     sessionUser.role === "ADMIN"
       ? "/admin"
       : sessionUser.role === "CUSTOMER"
-        ? "/customer"
+        ? "/welcome"
         : "/staff/ordered-items"
   );
 }
@@ -110,7 +111,7 @@ export async function register(
     return { error: "Registration failed. Please try again." };
   }
 
-  redirect("/customer");
+  redirect("/welcome");
 }
 
 export async function logout(): Promise<void> {
