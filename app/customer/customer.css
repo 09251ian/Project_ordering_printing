@@ -87,7 +87,6 @@
   background: rgba(25, 26, 30, 0.62);
   border-bottom: 1px solid var(--tl-line);
   backdrop-filter: blur(22px);
-  -webkit-backdrop-filter: blur(22px);
 }
 
 .tl-brand {
@@ -140,7 +139,6 @@
   background: rgba(255, 255, 255, 0.05);
   color: var(--tl-text);
   backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
   transition: 0.25s ease;
 }
 
@@ -181,7 +179,6 @@
     rgba(36, 38, 43, 0.45);
   box-shadow: 0 28px 80px rgba(25, 26, 30, 0.55);
   backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
   overflow: hidden;
 }
 
@@ -354,7 +351,6 @@
   line-height: 1;
   cursor: pointer;
   backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
   transition: 0.25s ease;
 }
 
@@ -420,7 +416,6 @@
   text-align: left;
   cursor: pointer;
   backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
   transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
 }
 
@@ -465,7 +460,6 @@
   letter-spacing: 1.2px;
   text-transform: uppercase;
   backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
 }
 
 .tl-card-info {
@@ -504,7 +498,6 @@
   padding: 18px;
   background: rgba(25, 26, 30, 0.72);
   backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
   animation: tl-fade 0.22s ease;
 }
 
@@ -532,7 +525,6 @@
     rgba(25, 26, 30, 0.9);
   box-shadow: 0 32px 90px rgba(0, 0, 0, 0.55);
   backdrop-filter: blur(26px);
-  -webkit-backdrop-filter: blur(26px);
 }
 
 .tl-detail-close {
@@ -551,7 +543,6 @@
   font-size: 14px;
   cursor: pointer;
   backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
   transition: 0.2s ease;
 }
 
@@ -587,7 +578,6 @@
   letter-spacing: 1.2px;
   text-transform: uppercase;
   backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
 }
 
 .tl-detail-body {
@@ -666,7 +656,6 @@
   border-radius: var(--tl-radius);
   background: rgba(36, 38, 43, 0.5);
   backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
 }
 
 .tl-message-icon {
@@ -705,10 +694,11 @@
   bottom: calc(20px + env(safe-area-inset-bottom, 0px));
   transform: translateX(-50%);
   width: min(420px, calc(100% - 30px));
-  padding: 10px 12px 12px;
+  height: 78px;
+  padding: 10px 12px;
   display: flex;
   justify-content: space-between;
-  align-items: flex-end;
+  align-items: center;
   gap: 8px;
   border: 1px solid rgba(190, 195, 202, 0.28);
   border-radius: 28px;
@@ -719,7 +709,6 @@
     inset 0 1px 1px rgba(255, 255, 255, 0.16),
     inset 0 -1px 0 rgba(0, 0, 0, 0.25);
   backdrop-filter: blur(26px);
-  -webkit-backdrop-filter: blur(26px);
 }
 
 /* subtle inner rail separating the two side wings */
@@ -801,7 +790,7 @@
     0 4px 10px rgba(25, 26, 30, 0.3),
     inset 0 1px 1px rgba(255, 255, 255, 0.2),
     inset 0 -6px 10px rgba(0, 0, 0, 0.28);
-  transform: translateY(-16px);
+  transform: translateY(-20px);
   z-index: 2;
   overflow: visible;
 }
@@ -860,7 +849,7 @@
     0 4px 12px rgba(25, 26, 30, 0.35),
     inset 0 1px 1px rgba(255, 255, 255, 0.28),
     inset 0 -6px 10px rgba(0, 0, 0, 0.2);
-  transform: translateY(-18px);
+  transform: translateY(-22px);
 }
 
 .tl-nav-item.tl-nav-item-elevated.active::after {
@@ -881,7 +870,7 @@
     linear-gradient(180deg, rgba(36, 38, 43, 0.95), rgba(36, 38, 43, 0.98));
   border-color: rgba(190, 195, 202, 0.45);
   color: #F0F0F2;
-  transform: translateY(-18px);
+  transform: translateY(-22px);
   box-shadow:
     0 16px 34px rgba(25, 26, 30, 0.55),
     0 4px 12px rgba(25, 26, 30, 0.3),
@@ -911,7 +900,6 @@
   border-radius: 18px;
   background: rgba(36, 38, 43, 0.55);
   backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
   transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
 }
 
@@ -1025,6 +1013,23 @@
   color: #fecaca;
 }
 
+.tl-order-view {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+  color: var(--tl-gold);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.4px;
+  transition: gap 0.2s ease, color 0.2s ease;
+}
+
+.tl-order-open:hover .tl-order-view {
+  gap: 10px;
+  color: var(--tl-text);
+}
+
 .tl-order-actions {
   display: flex;
   align-items: center;
@@ -1136,8 +1141,8 @@
   text-align: center;
   color: var(--tl-muted);
   font-size: 14px;
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  /* No backdrop-filter here: it would trap the fixed New Order modal
+     rendered inside this empty state. */
 }
 
 .tl-empty p {
@@ -1149,14 +1154,13 @@
 .tl-modal-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 1100;
+  z-index: 1300;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 16px;
   background: rgba(25, 26, 30, 0.7);
   backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
 }
 
 .tl-modal {
@@ -1173,7 +1177,6 @@
   color: var(--tl-text);
   box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55);
   backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
 }
 
 .tl-modal-head {
@@ -1305,7 +1308,6 @@
   background: rgba(36, 38, 43, 0.55);
   text-align: left;
   backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
 }
 
 .tl-profile-row {
@@ -1552,7 +1554,8 @@
   .tl-bottom-nav {
     bottom: calc(12px + env(safe-area-inset-bottom, 0px));
     width: min(360px, calc(100% - 24px));
-    padding: 8px 10px 10px;
+    height: 68px;
+    padding: 8px 10px;
     border-radius: 24px;
     gap: 6px;
   }
@@ -1571,7 +1574,7 @@
   .tl-nav-item.tl-nav-item-elevated {
     width: 68px;
     height: 64px;
-    transform: translateY(-12px);
+    transform: translateY(-22px);
     border-radius: 18px;
   }
 
@@ -1581,11 +1584,11 @@
   }
 
   .tl-nav-item.tl-nav-item-elevated.active {
-    transform: translateY(-14px);
+    transform: translateY(-24px);
   }
 
   .tl-nav-item.tl-nav-item-elevated:not(.active):hover {
-    transform: translateY(-14px);
+    transform: translateY(-24px);
   }
 
   .tl-nav-item.tl-nav-item-elevated::after {
@@ -1709,6 +1712,7 @@
     linear-gradient(150deg, rgba(57, 127, 155, 0.16), rgba(193, 123, 157, 0.12), rgba(25, 26, 30, 0.92) 60%),
     rgba(25, 26, 30, 0.94);
   color: var(--tl-text);
+  text-align: left;
   box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55);
   backdrop-filter: blur(24px);
 }
@@ -2524,6 +2528,216 @@
   text-align: center;
   color: var(--tl-muted);
   font-size: 13px;
+}
+
+/* =========================================================
+   MOBILE UX REFINEMENTS
+   These rules are hidden on desktop and only activate on
+   small screens so the desktop layout stays unchanged.
+========================================================= */
+
+.tl-mobile-greeting,
+.tl-mobile-filters {
+  display: none;
+}
+
+@media (max-width: 600px) {
+  .tl-mobile-greeting {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+    padding: 12px 14px;
+    border: 1px solid var(--tl-line);
+    border-radius: 18px;
+    background: linear-gradient(
+      135deg,
+      rgba(57, 127, 155, 0.2),
+      rgba(193, 123, 157, 0.14),
+      rgba(36, 38, 43, 0.6)
+    );
+    backdrop-filter: blur(18px);
+  }
+
+  .tl-mobile-greeting-avatar {
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    border: 1px solid rgba(197, 162, 99, 0.55);
+    background: linear-gradient(150deg, #C5A263, #397F9B);
+    color: #F0F0F2;
+    font-family: var(--tl-font-head), "Outfit", sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+  }
+
+  .tl-mobile-greeting-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .tl-mobile-greeting-text span {
+    color: var(--tl-muted);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+  }
+
+  .tl-mobile-greeting-text strong {
+    color: var(--tl-text);
+    font-family: var(--tl-font-head), "Outfit", sans-serif;
+    font-size: 17px;
+    font-weight: 700;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .tl-mobile-greeting-link {
+    flex-shrink: 0;
+    min-height: 36px;
+    padding: 0 12px;
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid rgba(190, 195, 202, 0.35);
+    border-radius: 999px;
+    background: rgba(36, 38, 43, 0.55);
+    color: var(--tl-text);
+    font-size: 11px;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .tl-mobile-filters {
+    display: flex;
+    gap: 8px;
+    margin: 0 0 20px;
+    padding: 2px 2px 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .tl-mobile-filters::-webkit-scrollbar {
+    display: none;
+  }
+
+  .tl-filter-chip {
+    flex: 0 0 auto;
+    min-height: 40px;
+    padding: 0 16px;
+    border: 1px solid var(--tl-line);
+    border-radius: 999px;
+    background: rgba(36, 38, 43, 0.55);
+    color: rgba(240, 240, 242, 0.78);
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    backdrop-filter: blur(12px);
+    transition: background 0.22s ease, border-color 0.22s ease, color 0.22s ease;
+  }
+
+  .tl-filter-chip.is-active {
+    border-color: rgba(197, 162, 99, 0.6);
+    background: linear-gradient(
+      145deg,
+      rgba(57, 127, 155, 0.92),
+      rgba(193, 123, 157, 0.78)
+    );
+    color: #F0F0F2;
+    box-shadow: 0 8px 20px rgba(57, 127, 155, 0.28);
+  }
+
+  .tl-hero {
+    margin-bottom: 34px;
+    padding: 26px 20px;
+  }
+
+  .tl-hero h1 {
+    margin: 10px 0;
+    font-size: clamp(36px, 11vw, 48px);
+    letter-spacing: -1.6px;
+  }
+
+  .tl-hero p {
+    font-size: 12.5px;
+    line-height: 1.7;
+  }
+
+  .tl-category {
+    margin-bottom: 34px;
+  }
+
+  .tl-card {
+    flex: 0 0 82%;
+    border-radius: 20px;
+  }
+
+  .tl-order-filters {
+    margin-bottom: 16px;
+  }
+
+  .tl-order-card {
+    border-radius: 20px;
+    padding: 14px;
+  }
+
+  .tl-order-image {
+    height: 180px;
+    border-radius: 14px;
+  }
+
+  .tl-order-actions .tl-icon-button {
+    width: 44px;
+    height: 44px;
+  }
+
+  .tl-order-actions .tl-button {
+    min-height: 44px;
+  }
+
+  .tl-button {
+    min-height: 46px;
+  }
+
+  .tl-new-order-close {
+    width: 44px;
+    height: 44px;
+  }
+
+  .tl-new-order-modal input,
+  .tl-new-order-modal select,
+  .tl-new-order-modal textarea {
+    min-height: 48px;
+    padding: 12px 14px;
+    font-size: 16px;
+  }
+
+  .tl-new-order-modal textarea {
+    min-height: 96px;
+  }
+
+  .tl-new-order-modal label {
+    font-size: 13px;
+  }
+
+  .tl-order-detail-close {
+    width: 42px;
+    height: 42px;
+  }
+}
+
+@media (max-width: 380px) {
+  .tl-card {
+    flex: 0 0 88%;
+  }
 }
 
 /* =========================================================

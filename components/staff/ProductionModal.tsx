@@ -81,6 +81,7 @@ export function ProductionModal({
   );
   const savedSewerAssignment = findSewerAssignment(history);
   const [showSewerForm, setShowSewerForm] = useState(false);
+  const [amountPaid, setAmountPaid] = useState("");
   const [sewerCount, setSewerCount] = useState<string>(() =>
     savedSewerAssignment ? String(savedSewerAssignment.sewers.length) : ""
   );
@@ -134,11 +135,17 @@ export function ProductionModal({
     : "Done";
   const stageName = statusLabel(order.status);
   const nextStageName =
-    order.status === "MASS_PRINTING" ? "Heat Pressing" : "Cutting";
+    order.status === "MASS_PRINTING"
+      ? "Heat Pressing"
+      : order.status === "HEAT_PRESSING"
+        ? "Cutting"
+        : "Sewing";
   const qtyFieldLabel =
     order.status === "MASS_PRINTING"
       ? "Quantity to print"
-      : "Quantity to heat press";
+      : order.status === "HEAT_PRESSING"
+        ? "Quantity to heat press"
+        : "Quantity to cut";
 
   const uploadLabel =
     order.status === "MOCK_UP"
@@ -174,20 +181,16 @@ export function ProductionModal({
     if (orderedQty > 0 && count > orderedQty) count = orderedQty;
     setSewerCount(count > 0 ? String(count) : "");
     setSewerRows((prev) => {
-      const kept = prev.slice(0, count);
-      const existingTotal = kept.reduce(
-        (sum, row) => sum + sewerQuantity(row.quantity),
-        0
-      );
-      const newCount = count - kept.length;
-      const remaining = orderedQty > 0 ? Math.max(0, orderedQty - existingTotal) : 0;
-      const base = newCount > 0 ? Math.floor(remaining / newCount) : 0;
-      const remainder = newCount > 0 ? remaining % newCount : 0;
-      const added = Array.from({ length: Math.max(0, newCount) }, (_, index) => {
-        const share = base + (index < remainder ? 1 : 0);
-        return { name: "", quantity: share > 0 ? String(share) : "" };
-      });
-      return [...kept, ...added];
+      const base = count > 0 && orderedQty > 0 ? Math.floor(orderedQty / count) : 0;
+      const remainder =
+        count > 0 && orderedQty > 0 ? orderedQty % count : 0;
+      return Array.from({ length: count }, (_, index) => ({
+        name: prev[index]?.name ?? "",
+        quantity:
+          orderedQty > 0
+            ? String(base + (index < remainder ? 1 : 0))
+            : "",
+      }));
     });
   }
 
@@ -367,18 +370,22 @@ export function ProductionModal({
       return;
     }
     startTransition(async () => {
-      const body = new FormData();
-      body.append("file", file);
+      const fd = new FormData();
+      fd.append("file", file);
+      fd.append("upload_preset", process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET!);
 
-      // Save the file to public/uploads BEFORE any database write.
-      const response = await fetch("/api/upload", { method: "POST", body });
-      const data = (await response.json()) as { url?: string; error?: string };
-      if (!response.ok || !data.url) {
-        setError(data.error ?? "Image upload failed.");
+      const res = await fetch(
+        `https://api.cloudinary.com/v1_1/${process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME}/image/upload`,
+        { method: "POST", body: fd }
+      );
+      const data = (await res.json()) as { secure_url?: string; error?: { message?: string } };
+      if (!res.ok || !data.secure_url) {
+        setError(data.error?.message ?? "Image upload failed.");
         return;
       }
+      const secureUrl = data.secure_url;
 
-      const result = await uploadStageImage(order.order_id, data.url, note);
+      const result = await uploadStageImage(order.order_id, secureUrl, note);
       if (result.error) {
         setError(result.error);
         return;
@@ -405,7 +412,11 @@ export function ProductionModal({
       }
     }
     startTransition(async () => {
-      const result = await doneStage(order.order_id);
+      const result = await doneStage(
+        order.order_id,
+        undefined,
+        isDelivery ? Number(amountPaid) || undefined : undefined
+      );
       if (result.error) {
         setError(result.error);
         return;
@@ -425,6 +436,12 @@ export function ProductionModal({
     const qty = Number(stageQty);
     if (!Number.isFinite(qty) || qty <= 0) {
       setError(`${stageName} quantity must be greater than 0.`);
+      return;
+    }
+    if (qty !== orderedQty) {
+      setError(
+        `${stageName} quantity must match the ordered quantity (${orderedQty}).`
+      );
       return;
     }
     startTransition(async () => {
@@ -770,6 +787,30 @@ export function ProductionModal({
                               {formatPeso(order.total_amount)}
                             </span>
                           </p>
+                          <div className="space-y-1">
+                            <label
+                              htmlFor={`amount-paid-${order.order_id}`}
+                              className="block text-sm font-medium text-zinc-700"
+                            >
+                              Amount paid
+                            </label>
+                            <input
+                              id={`amount-paid-${order.order_id}`}
+                              type="number"
+                              min={0}
+                              step="0.01"
+                              value={amountPaid}
+                              onChange={(event) => setAmountPaid(event.target.value)}
+                              disabled={pending}
+                              placeholder="Enter amount paid"
+                              className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm disabled:opacity-50"
+                            />
+                            {Number(amountPaid) > Number(order.total_amount) ? (
+                              <p className="text-sm font-medium text-green-700">
+                                Change: {formatPeso(Number(amountPaid) - Number(order.total_amount))}
+                              </p>
+                            ) : null}
+                          </div>
                           <p className="text-sm text-zinc-700">
                             <span className="font-medium">Payment:</span>{" "}
                             <span

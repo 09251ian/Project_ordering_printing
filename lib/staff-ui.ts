@@ -30,9 +30,13 @@ export function parseItemSummary(notes: string | null): string {
   return items.join(", ");
 }
 
-/** Find the first /uploads/ path in a remark. */
+/** Find the first uploaded image URL in a remark. */
 export function extractUploadUrl(remarks: string | null): string | null {
   if (!remarks) return null;
+  const httpMatch = remarks.match(/https?:\/\/[^\s|]+/);
+  if (httpMatch) {
+    return httpMatch[0].replace(/[|\s]+$/, "");
+  }
   const match = remarks.match(/\/uploads\/[^\s|]+/);
   return match ? match[0] : null;
 }

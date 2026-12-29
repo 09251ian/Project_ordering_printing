@@ -69,19 +69,23 @@ export function NewOrderForm({
     startTransition(async () => {
       let designUrl: string | undefined;
       if (design) {
-        // Save the file to public/uploads BEFORE the order database write.
-        const body = new FormData();
-        body.append("file", design);
-        const response = await fetch("/api/upload", { method: "POST", body });
-        const data = (await response.json()) as {
-          url?: string;
-          error?: string;
+        const fd = new FormData();
+        fd.append("file", design);
+        fd.append("upload_preset", process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET!);
+
+        const res = await fetch(
+          `https://api.cloudinary.com/v1_1/${process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME}/image/upload`,
+          { method: "POST", body: fd }
+        );
+        const data = (await res.json()) as {
+          secure_url?: string;
+          error?: { message?: string };
         };
-        if (!response.ok || !data.url) {
-          setError(data.error ?? "Design upload failed.");
+        if (!res.ok || !data.secure_url) {
+          setError(data.error?.message ?? "Design upload failed.");
           return;
         }
-        designUrl = data.url;
+        designUrl = data.secure_url;
       }
 
       const orderInput = {

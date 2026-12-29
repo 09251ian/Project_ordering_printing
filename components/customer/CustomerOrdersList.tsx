@@ -1,7 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { cancelOrder } from "@/app/actions/customer-orders";
 import { markOrderMessagesRead } from "@/app/actions/messages";
 import { ChatBox } from "@/components/customer/ChatBox";
@@ -96,6 +96,17 @@ export function CustomerOrdersList({
     type: "success" | "error";
     text: string;
   } | null>(null);
+  const [filter, setFilter] = useState<"all" | "active" | "completed" | "cancelled">("all");
+
+  useEffect(() => {
+    const desktop = window.matchMedia("(min-width: 601px)");
+    const resetOnDesktop = () => {
+      if (desktop.matches) setFilter("all");
+    };
+    resetOnDesktop();
+    desktop.addEventListener("change", resetOnDesktop);
+    return () => desktop.removeEventListener("change", resetOnDesktop);
+  }, []);
 
   const { data, refresh } = usePolling<CustomerPollOrder[]>(async () => {
     const response = await fetch("/api/poll/customer-orders", {
@@ -138,6 +149,27 @@ export function CustomerOrdersList({
     );
   }
 
+  const activeCount = orders.filter(
+    (order) => order.status !== "FINISHED" && order.status !== "CANCELLED"
+  ).length;
+  const completedCount = orders.filter(
+    (order) => order.status === "FINISHED"
+  ).length;
+  const cancelledCount = orders.filter(
+    (order) => order.status === "CANCELLED"
+  ).length;
+  const visibleOrders =
+    filter === "all"
+      ? orders
+      : filter === "active"
+        ? orders.filter(
+            (order) =>
+              order.status !== "FINISHED" && order.status !== "CANCELLED"
+          )
+        : filter === "completed"
+          ? orders.filter((order) => order.status === "FINISHED")
+          : orders.filter((order) => order.status === "CANCELLED");
+
   const selectedOrder =
     orders.find((order) => order.order_id === selectedId) ?? null;
   const selectedHistory = selectedOrder ? selectedOrder.history : [];
@@ -150,8 +182,48 @@ export function CustomerOrdersList({
 
   return (
     <>
+      <div className="tl-mobile-filters tl-order-filters" role="group" aria-label="Filter orders">
+        <button
+          type="button"
+          className={`tl-filter-chip ${filter === "all" ? "is-active" : ""}`}
+          aria-pressed={filter === "all"}
+          onClick={() => setFilter("all")}
+        >
+          All ({orders.length})
+        </button>
+        <button
+          type="button"
+          className={`tl-filter-chip ${filter === "active" ? "is-active" : ""}`}
+          aria-pressed={filter === "active"}
+          onClick={() => setFilter("active")}
+        >
+          Active ({activeCount})
+        </button>
+        <button
+          type="button"
+          className={`tl-filter-chip ${filter === "completed" ? "is-active" : ""}`}
+          aria-pressed={filter === "completed"}
+          onClick={() => setFilter("completed")}
+        >
+          Completed ({completedCount})
+        </button>
+        <button
+          type="button"
+          className={`tl-filter-chip ${filter === "cancelled" ? "is-active" : ""}`}
+          aria-pressed={filter === "cancelled"}
+          onClick={() => setFilter("cancelled")}
+        >
+          Cancelled ({cancelledCount})
+        </button>
+      </div>
+
+      {visibleOrders.length === 0 ? (
+        <div className="tl-empty">
+          <p>No orders in this view.</p>
+        </div>
+      ) : (
       <div className="tl-orders-grid">
-        {orders.map((order) => {
+        {visibleOrders.map((order) => {
           const footer = footerStatus(order);
           const stage = getStageState(order.history, order.status);
           const canReview =
@@ -199,6 +271,10 @@ export function CustomerOrdersList({
                 <p className={`tl-order-status ${footer.className}`}>
                   {footer.text}
                 </p>
+
+                <span className="tl-order-view">
+                  View details <span aria-hidden="true">→</span>
+                </span>
               </button>
 
               <div className="tl-order-actions">
@@ -242,6 +318,7 @@ export function CustomerOrdersList({
           );
         })}
       </div>
+      )}
 
       {selectedOrder ? (
         <OrderProgressModal

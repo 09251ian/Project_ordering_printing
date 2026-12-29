@@ -54,6 +54,8 @@ function revalidateStaff() {
   revalidatePath("/staff/ordered-items");
   revalidatePath("/staff/accepted-orders");
   revalidatePath("/customer/orders");
+  revalidatePath("/admin");
+  revalidatePath("/admin/ordered-items");
 }
 
 /**
@@ -396,7 +398,11 @@ export async function uploadStageImage(
   }
   if (QUANTITY_STATUSES.includes(order.status)) {
     const label =
-      order.status === "MASS_PRINTING" ? "Mass printing" : "Heat pressing";
+      order.status === "MASS_PRINTING"
+        ? "Mass printing"
+        : order.status === "HEAT_PRESSING"
+          ? "Heat pressing"
+          : "Cutting";
     return { error: `${label} uses quantity, not an image.` };
   }
   if (order.status === "NAMING_SIZING") {
@@ -560,7 +566,8 @@ export async function assignSewers(
 /** Finish the current stage and move the order to the next status. */
 export async function doneStage(
   orderId: number,
-  quantity?: number
+  quantity?: number,
+  amountPaid?: number
 ): Promise<ActionResult> {
   const staff = await requireStaffAction();
   if (!staff) return { error: "Not authorized." };
@@ -569,6 +576,7 @@ export async function doneStage(
     SELECT order_id, status::text AS status,
            accepted_by_role::text AS accepted_by_role,
            delivery_type::text AS delivery_type,
+           total_amount,
            notes
     FROM orders
     WHERE order_id = ${orderId}
@@ -580,6 +588,7 @@ export async function doneStage(
     status: OrderStatus;
     accepted_by_role: ProductionRole | null;
     delivery_type: string;
+    total_amount: number;
     notes: string | null;
   }[];
 
@@ -600,7 +609,6 @@ export async function doneStage(
     "MOCK_UP",
     "TEST_PRINTING",
     "NAMING_SIZING",
-    "CUTTING",
   ];
   if (reviewRequiredStages.includes(order.status)) {
     const historyRows = (await sql`
@@ -668,9 +676,19 @@ export async function doneStage(
   if (QUANTITY_STATUSES.includes(order.status)) {
     const qty = Number(quantity);
     const label =
-      order.status === "MASS_PRINTING" ? "Mass printing" : "Heat pressing";
+      order.status === "MASS_PRINTING"
+        ? "Mass printing"
+        : order.status === "HEAT_PRESSING"
+          ? "Heat pressing"
+          : "Cutting";
     if (!Number.isFinite(qty) || qty <= 0) {
       return { error: `${label} quantity must be greater than 0.` };
+    }
+    const { orderedQty } = findJerseyInfo(order.notes);
+    if (qty !== orderedQty) {
+      return {
+        error: `${label} quantity must match the ordered quantity (${orderedQty}).`,
+      };
     }
     remarks = `${label} quantity: ${qty} by ${staff.session.name}; customer notified; sent to ${nextStatus}`;
   } else if (order.status === "PACKAGING") {
@@ -684,15 +702,46 @@ export async function doneStage(
     remarks = `Completed ${order.status} by ${staff.session.name}; ready for ${nextStatus}`;
   }
 
+  if (order.status === "DELIVERY" && amountPaid != null) {
+    const paid = Number(amountPaid);
+    if (Number.isFinite(paid) && paid >= 0) {
+      const total = Number(order.total_amount);
+      const change = paid - total;
+      remarks += `; amount paid: ${paid.toFixed(2)}`;
+      if (change > 0) remarks += `; change: ${change.toFixed(2)}`;
+    }
+  }
+
   const nextRole = REQUIRED_ROLE[nextStatus];
   const nextStageReady = nextStatus !== "FINISHED";
+
+  if (order.status === "DELIVERY" && amountPaid != null) {
+    const paid = Number(amountPaid);
+    if (Number.isFinite(paid) && paid >= 0) {
+      const total = Number(order.total_amount);
+      await sql`
+        UPDATE orders
+        SET payment_status = ${paid >= total ? "PAID" : "UNPAID"},
+            updated_at = NOW()
+        WHERE order_id = ${orderId}
+      `;
+    }
+  }
 
   await sql`
     UPDATE orders
     SET status = ${nextStatus}::"OrderStatus",
         required_role = ${nextRole}::"ProductionRole",
-        accepted_by_id = NULL,
-        accepted_by_role = NULL,
+        accepted_by_id = CASE
+          WHEN ${nextStatus}::"OrderStatus" = 'FINISHED'::"OrderStatus"
+            THEN accepted_by_id
+          ELSE NULL
+        END,
+        accepted_by_role = CASE
+          WHEN ${nextStatus}::"OrderStatus" = 'FINISHED'::"OrderStatus"
+            THEN accepted_by_role
+          ELSE NULL
+        END,
         is_started = FALSE,
         stage_ready = ${nextStageReady},
         updated_at = NOW()
@@ -715,8 +764,11 @@ export async function doneStage(
 }
 
 /** Mark an accepted DELIVERY order as delivered or picked up. */
-export async function markDelivered(orderId: number): Promise<ActionResult> {
-  return doneStage(orderId);
+export async function markDelivered(
+  orderId: number,
+  amountPaid?: number
+): Promise<ActionResult> {
+  return doneStage(orderId, undefined, amountPaid);
 }
 
 /** Move a rejected TEST_PRINTING order back to MOCK_UP. */

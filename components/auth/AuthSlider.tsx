@@ -77,6 +77,29 @@ export function AuthSlider({ initialMode = "signin" }: AuthSliderProps) {
           className={`tl-auth-slider ${mode === "signup" ? "is-signup" : ""}`}
           data-mode={mode}
         >
+          <div
+            className="tl-auth-mobile-switch"
+            role="group"
+            aria-label="Choose sign in or sign up"
+          >
+            <button
+              type="button"
+              className={mode === "signin" ? "is-active" : ""}
+              aria-pressed={mode === "signin"}
+              onClick={() => setMode("signin")}
+            >
+              Sign In
+            </button>
+            <button
+              type="button"
+              className={mode === "signup" ? "is-active" : ""}
+              aria-pressed={mode === "signup"}
+              onClick={() => setMode("signup")}
+            >
+              Sign Up
+            </button>
+          </div>
+
           <div className="tl-auth-forms">
             <div
               className={`tl-auth-form-panel tl-auth-form-panel--signin ${mode === "signin" ? "is-active" : ""}`}

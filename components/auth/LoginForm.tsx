@@ -5,19 +5,63 @@ import Link from "next/link";
 import { login, type AuthState } from "@/app/actions/auth";
 
 const initialState: AuthState = {};
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+type LoginErrors = {
+  email?: string;
+  password?: string;
+};
 
 type LoginFormProps = {
   onSwitch?: () => void;
 };
 
+function validateEmail(value: string): string {
+  if (!value.trim()) return "Enter your email address.";
+  if (!EMAIL_PATTERN.test(value.trim())) {
+    return "Enter a valid email address.";
+  }
+  return "";
+}
+
+function validatePassword(value: string): string {
+  if (!value) return "Enter your password.";
+  return "";
+}
+
 export function LoginForm({ onSwitch }: LoginFormProps) {
   const [state, formAction, pending] = useActionState(login, initialState);
   const [showPassword, setShowPassword] = useState(false);
   const [showForgotHint, setShowForgotHint] = useState(false);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [errors, setErrors] = useState<LoginErrors>({});
+
+  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    const nextErrors: LoginErrors = {
+      email: validateEmail(email) || undefined,
+      password: validatePassword(password) || undefined,
+    };
+    setErrors(nextErrors);
+
+    if (nextErrors.email || nextErrors.password) {
+      event.preventDefault();
+      if (nextErrors.email) {
+        document.getElementById("signin-email")?.focus();
+      } else {
+        document.getElementById("signin-password")?.focus();
+      }
+    }
+  }
 
   return (
     <>
-      <form action={formAction} className="tl-auth-form">
+      <form
+        action={formAction}
+        className="tl-auth-form"
+        noValidate
+        onSubmit={handleSubmit}
+      >
         <div className="tl-auth-group">
           <label htmlFor="signin-email">Email Address</label>
           <input
@@ -27,7 +71,31 @@ export function LoginForm({ onSwitch }: LoginFormProps) {
             placeholder="name@example.com"
             required
             autoComplete="email"
+            value={email}
+            onChange={(event) => {
+              setEmail(event.target.value);
+              if (errors.email) {
+                setErrors((previous) => ({ ...previous, email: undefined }));
+              }
+            }}
+            onBlur={() =>
+              setErrors((previous) => ({
+                ...previous,
+                email: validateEmail(email) || undefined,
+              }))
+            }
+            aria-invalid={errors.email ? true : undefined}
+            aria-describedby={errors.email ? "signin-email-error" : undefined}
           />
+          {errors.email ? (
+            <p
+              id="signin-email-error"
+              className="tl-auth-field-error"
+              role="alert"
+            >
+              {errors.email}
+            </p>
+          ) : null}
         </div>
 
         <div className="tl-auth-group">
@@ -51,6 +119,26 @@ export function LoginForm({ onSwitch }: LoginFormProps) {
               placeholder="Enter your password"
               required
               autoComplete="current-password"
+              value={password}
+              onChange={(event) => {
+                setPassword(event.target.value);
+                if (errors.password) {
+                  setErrors((previous) => ({
+                    ...previous,
+                    password: undefined,
+                  }));
+                }
+              }}
+              onBlur={() =>
+                setErrors((previous) => ({
+                  ...previous,
+                  password: validatePassword(password) || undefined,
+                }))
+              }
+              aria-invalid={errors.password ? true : undefined}
+              aria-describedby={
+                errors.password ? "signin-password-error" : undefined
+              }
             />
             <button
               type="button"
@@ -62,6 +150,16 @@ export function LoginForm({ onSwitch }: LoginFormProps) {
               {showPassword ? "Hide" : "Show"}
             </button>
           </div>
+
+          {errors.password ? (
+            <p
+              id="signin-password-error"
+              className="tl-auth-field-error"
+              role="alert"
+            >
+              {errors.password}
+            </p>
+          ) : null}
 
           {showForgotHint ? (
             <p className="tl-auth-hint" role="status">
@@ -96,10 +194,10 @@ export function LoginForm({ onSwitch }: LoginFormProps) {
             className="tl-auth-link-button"
             onClick={onSwitch}
           >
-            Create account
+            Sign Up
           </button>
         ) : (
-          <Link href="/register">Create account</Link>
+          <Link href="/register">Sign Up</Link>
         )}
       </div>
     </>

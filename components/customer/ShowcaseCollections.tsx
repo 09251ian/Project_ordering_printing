@@ -94,12 +94,31 @@ export function ShowcaseCollections({
 }) {
   const carouselRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const dragStates = useRef<
-    Record<string, { startX: number; scrollLeft: number; dragging: boolean }>
+    Record<
+      string,
+      { startX: number; scrollLeft: number; dragging: boolean; moved: boolean }
+    >
   >({});
   const [active, setActive] = useState<{
     item: ShowcaseItem;
     categoryName: string;
   } | null>(null);
+  const [activeCategory, setActiveCategory] = useState<string>("all");
+
+  useEffect(() => {
+    const desktop = window.matchMedia("(min-width: 601px)");
+    const resetOnDesktop = () => {
+      if (desktop.matches) setActiveCategory("all");
+    };
+    resetOnDesktop();
+    desktop.addEventListener("change", resetOnDesktop);
+    return () => desktop.removeEventListener("change", resetOnDesktop);
+  }, []);
+
+  const visibleCategories =
+    activeCategory === "all"
+      ? categories
+      : categories.filter((category) => category.id === activeCategory);
 
   function scrollCarousel(categoryId: string, direction: number) {
     const carousel = carouselRefs.current[categoryId];
@@ -121,6 +140,7 @@ export function ShowcaseCollections({
       startX: event.clientX,
       scrollLeft: carousel.scrollLeft,
       dragging: true,
+      moved: false,
     };
 
     carousel.classList.add("is-dragging");
@@ -135,23 +155,48 @@ export function ShowcaseCollections({
     const state = dragStates.current[categoryId];
     if (!carousel || !state?.dragging) return;
 
+    if (Math.abs(event.clientX - state.startX) > 8) state.moved = true;
     carousel.scrollLeft = state.scrollLeft - (event.clientX - state.startX);
   }
 
   function handlePointerUp(categoryId: string) {
     const carousel = carouselRefs.current[categoryId];
     if (!carousel) return;
+    const state = dragStates.current[categoryId];
     dragStates.current[categoryId] = {
       startX: 0,
       scrollLeft: 0,
       dragging: false,
+      moved: state?.moved ?? false,
     };
     carousel.classList.remove("is-dragging");
   }
 
   return (
     <>
-      {categories.map((category) => (
+      <div className="tl-mobile-filters" role="group" aria-label="Showcase categories">
+        <button
+          type="button"
+          className={`tl-filter-chip ${activeCategory === "all" ? "is-active" : ""}`}
+          aria-pressed={activeCategory === "all"}
+          onClick={() => setActiveCategory("all")}
+        >
+          All
+        </button>
+        {categories.map((category) => (
+          <button
+            key={category.id}
+            type="button"
+            className={`tl-filter-chip ${activeCategory === category.id ? "is-active" : ""}`}
+            aria-pressed={activeCategory === category.id}
+            onClick={() => setActiveCategory(category.id)}
+          >
+            {category.name}
+          </button>
+        ))}
+      </div>
+
+      {visibleCategories.map((category) => (
         <section className="tl-category" key={category.id}>
           <div className="tl-category-heading">
             <div>
@@ -189,8 +234,17 @@ export function ShowcaseCollections({
             onPointerMove={(event) => handlePointerMove(event, category.id)}
             onPointerUp={() => handlePointerUp(category.id)}
             onPointerCancel={() => handlePointerUp(category.id)}
+            onClickCapture={(event) => {
+              const state = dragStates.current[category.id];
+              if (state?.moved) {
+                event.preventDefault();
+                event.stopPropagation();
+                state.moved = false;
+              }
+            }}
           >
-            {category.items.map((item) => (
+            {category.items.map((item) =>
+              item.image ? (
               <button
                 type="button"
                 className="tl-card"
@@ -214,7 +268,8 @@ export function ShowcaseCollections({
                   <small>{item.print} · {item.fabric}</small>
                 </span>
               </button>
-            ))}
+              ) : null
+            )}
           </div>
         </section>
       ))}

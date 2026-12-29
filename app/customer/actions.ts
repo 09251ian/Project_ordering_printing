@@ -45,7 +45,7 @@ export async function getCustomerOrders(): Promise<CustomerOrderCard[]> {
           SELECT order_id, remarks
           FROM order_status_history
           WHERE order_id = ANY(${orderIds}::int[])
-            AND remarks LIKE '%/uploads/%'
+            AND (remarks LIKE '%/uploads/%' OR remarks LIKE 'Uploaded %' OR remarks LIKE 'Customer provided design:%')
           ORDER BY history_id ASC
         `) as unknown as { order_id: number; remarks: string | null }[])
       : [];
