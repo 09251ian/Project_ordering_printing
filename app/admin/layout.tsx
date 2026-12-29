@@ -9,7 +9,7 @@ export const instant = false;
 
 const adminLinks = [
   { href: "/admin", label: "Dashboard" },
-  { href: "/admin/accounts", label: "Manage Accounts" },
+  { href: "/admin/accounts", label: "Manage Staff Accounts" },
   { href: "/admin/products", label: "Products & Fabrics" },
   { href: "/admin/ordered-items", label: "Ordered Items" },
   { href: "/admin/customer-home", label: "Customer Home" },
