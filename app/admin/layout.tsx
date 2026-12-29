@@ -1,14 +1,13 @@
-import Link from "next/link";
 import { getSession, getStaffRoles } from "@/lib/auth";
 import { redirect } from "next/navigation";
-import { logout } from "@/app/actions/auth";
-import NavLinks from "@/components/NavLinks";
+import AdminShell from "@/components/admin/AdminShell";
+import "./admin.css";
 
 export const instant = false;
 
 const adminLinks = [
   { href: "/admin", label: "Dashboard" },
-  { href: "/admin/accounts", label: "Manage Accounts" },
+  { href: "/admin/accounts", label: "Manage Staff Accounts" },
   { href: "/admin/products", label: "Products & Fabrics" },
   { href: "/admin/ordered-items", label: "Ordered Items" },
   { href: "/admin/customer-home", label: "Customer Home" },
@@ -43,36 +42,8 @@ export default async function AdminLayout({
   const links = isManager ? managerLinks : adminLinks;
 
   return (
-    <div className="flex min-h-screen flex-col">
-      <header className="border-b border-zinc-200 bg-white">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-3 px-4 py-3">
-          <Link href="/admin/ordered-items" className="text-lg font-bold">
-            Printing Shop Admin
-          </Link>
-          <nav className="flex flex-1 flex-wrap items-center gap-1 text-sm">
-            <NavLinks links={links} />
-          </nav>
-          <div className="flex items-center gap-3 text-sm">
-            <div className="text-right">
-              <p className="font-semibold">{session.name}</p>
-              <p className="text-xs text-zinc-500">
-                {isManager ? "MANAGER" : "ADMIN"}
-              </p>
-            </div>
-            <form action={logout}>
-              <button
-                type="submit"
-                className="rounded-lg border border-zinc-300 px-3 py-1.5 font-medium hover:bg-zinc-100"
-              >
-                Log out
-              </button>
-            </form>
-          </div>
-        </div>
-      </header>
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6">
-        {children}
-      </main>
-    </div>
+    <AdminShell links={links} isManager={isManager} name={session.name}>
+      {children}
+    </AdminShell>
   );
 }

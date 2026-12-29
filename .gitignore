@@ -42,3 +42,7 @@ next-env.d.ts
 
 # uploaded stage images
 /public/uploads/
+
+# agent-generated chrome profiles and screenshots
+scripts/_chrome-profile*/
+scripts/_shots*/
