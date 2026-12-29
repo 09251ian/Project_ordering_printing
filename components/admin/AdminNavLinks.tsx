@@ -17,7 +17,7 @@ export type AdminNavItem = {
 
 const iconByLabel = {
   Dashboard: LayoutDashboard,
-  "Manage Accounts": Users,
+  "Manage Staff Accounts": Users,
   "Products & Fabrics": Package,
   "Ordered Items": ClipboardList,
   "Customer Home": PanelsTopLeft,
