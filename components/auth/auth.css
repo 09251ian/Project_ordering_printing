@@ -2373,3 +2373,273 @@
     transform: none;
   }
 }
+
+/* =========================================================
+   VIEWPORT FIT — DESKTOP (login + register slider only)
+   Keeps the centered cover-and-reveal card inside the
+   viewport height so the submit button is never cut off.
+========================================================= */
+
+@media (min-width: 1024px) {
+  .tl-auth--slider .tl-auth-navbar {
+    padding-top: clamp(12px, 2.6vh, 28px);
+    padding-bottom: clamp(12px, 2.6vh, 28px);
+  }
+
+  .tl-auth--slider .tl-auth-brand img {
+    height: clamp(40px, 5.4vh, 56px);
+  }
+
+  .tl-auth--slider .tl-auth-container {
+    padding-top: clamp(12px, 2.6vh, 45px);
+    padding-bottom: clamp(12px, 2.6vh, 45px);
+  }
+
+  .tl-auth--slider .tl-auth-footer {
+    padding-top: clamp(10px, 2vh, 20px);
+    padding-bottom: clamp(12px, 2.4vh, 25px);
+  }
+
+  .tl-auth--slider .tl-auth-forms {
+    min-height: 0;
+  }
+
+  .tl-auth--slider .tl-auth-form-panel {
+    padding: clamp(20px, 3.6vh, 46px) clamp(28px, 3vw, 44px);
+  }
+
+  .tl-auth--slider .tl-auth-form-panel .tl-auth-heading h1 {
+    margin-top: clamp(8px, 1.4vh, 17px);
+    font-size: clamp(34px, min(4.6vw, 5.4vh), 54px);
+    line-height: 1.04;
+  }
+
+  .tl-auth--slider .tl-auth-form-panel--signup .tl-auth-heading h1 {
+    margin-top: clamp(8px, 1.2vh, 13px);
+    font-size: clamp(32px, min(4.4vw, 5vh), 50px);
+    line-height: 1.02;
+  }
+
+  .tl-auth--slider .tl-auth-form-panel .tl-auth-heading p {
+    margin: clamp(8px, 1.5vh, 17px) 0 clamp(12px, 2.4vh, 30px);
+  }
+
+  .tl-auth--slider .tl-auth-form-panel--signup .tl-auth-heading p {
+    margin: clamp(8px, 1.4vh, 13px) 0 clamp(10px, 2vh, 24px);
+  }
+
+  .tl-auth--slider .tl-auth-form-panel--signin .tl-auth-group {
+    margin-bottom: clamp(10px, 2.2vh, 21px);
+  }
+
+  .tl-auth--slider .tl-auth-form-panel--signup .tl-auth-group {
+    margin-bottom: clamp(8px, 1.6vh, 16px);
+  }
+
+  .tl-auth--slider .tl-auth-group label {
+    margin-bottom: clamp(6px, 1vh, 9px);
+  }
+
+  .tl-auth--slider .tl-auth-form-panel--signup .tl-auth-group label {
+    margin-bottom: clamp(5px, 0.9vh, 8px);
+  }
+
+  .tl-auth--slider .tl-auth-form-panel--signin .tl-auth-group input {
+    height: clamp(38px, 5.2vh, 49px);
+  }
+
+  .tl-auth--slider .tl-auth-form-panel--signup .tl-auth-group input {
+    height: clamp(36px, 4.8vh, 46px);
+  }
+
+  .tl-auth--slider .tl-auth-form-panel--signin .tl-auth-submit {
+    min-height: clamp(42px, 5.4vh, 51px);
+  }
+
+  .tl-auth--slider .tl-auth-form-panel--signup .tl-auth-submit {
+    min-height: clamp(40px, 5vh, 49px);
+  }
+
+  .tl-auth--slider .tl-auth-options-row {
+    margin-bottom: clamp(12px, 2.2vh, 20px);
+  }
+
+  .tl-auth--slider .tl-auth-form-panel .tl-auth-card-footer {
+    margin-top: clamp(10px, 2.2vh, 24px);
+    padding-top: clamp(9px, 1.8vh, 19px);
+  }
+}
+
+/* Short desktop windows (e.g. 1280 x 720): compact spacing */
+@media (min-width: 1024px) and (max-height: 780px) {
+  .tl-auth--slider .tl-auth-navbar {
+    padding-top: 12px;
+    padding-bottom: 12px;
+  }
+
+  .tl-auth--slider .tl-auth-brand img {
+    height: 38px;
+  }
+
+  .tl-auth--slider .tl-auth-footer {
+    padding-top: 8px;
+    padding-bottom: 10px;
+  }
+
+  .tl-auth--slider .tl-auth-container {
+    padding-top: 10px;
+    padding-bottom: 10px;
+  }
+
+  .tl-auth--slider .tl-auth-form-panel {
+    padding: 18px 32px;
+  }
+
+  .tl-auth--slider .tl-auth-form-panel .tl-auth-heading h1 {
+    margin-top: 8px;
+    font-size: 34px;
+  }
+
+  .tl-auth--slider .tl-auth-form-panel--signup .tl-auth-heading h1 {
+    margin-top: 7px;
+    font-size: 32px;
+  }
+
+  .tl-auth--slider .tl-auth-form-panel .tl-auth-heading p {
+    margin: 8px 0 12px;
+    font-size: 11.5px;
+    line-height: 1.55;
+  }
+
+  .tl-auth--slider .tl-auth-form-panel--signup .tl-auth-heading p {
+    margin: 8px 0 10px;
+  }
+
+  .tl-auth--slider .tl-auth-group {
+    margin-bottom: 8px;
+  }
+
+  .tl-auth--slider .tl-auth-form-panel--signin .tl-auth-group {
+    margin-bottom: 10px;
+  }
+
+  .tl-auth--slider .tl-auth-group label {
+    margin-bottom: 5px;
+    font-size: 11px;
+  }
+
+  .tl-auth--slider .tl-auth-group input,
+  .tl-auth--slider .tl-auth-form-panel--signin .tl-auth-group input,
+  .tl-auth--slider .tl-auth-form-panel--signup .tl-auth-group input {
+    height: 36px;
+  }
+
+  .tl-auth--slider .tl-auth-form-panel .tl-auth-submit {
+    min-height: 40px;
+  }
+
+  .tl-auth--slider .tl-auth-options-row {
+    margin-bottom: 10px;
+  }
+
+  .tl-auth--slider .tl-auth-form-panel .tl-auth-card-footer {
+    margin-top: 8px;
+    padding-top: 8px;
+  }
+}
+
+/* =========================================================
+   VIEWPORT FIT — MOBILE (short screens)
+   Compacts the header and glass card so login and register
+   fit inside short phones without extra vertical scrolling.
+========================================================= */
+
+@media (max-width: 1023px) and (max-height: 700px) {
+  .tl-auth--slider .tl-auth-mobile {
+    padding-top: calc(4px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .tl-auth--slider .tl-auth-mobile .tl-mobile-header {
+    padding: 6px 20px 12px;
+  }
+
+  .tl-auth--slider .tl-auth-mobile .tl-mobile-brand img {
+    height: clamp(38px, 10vw, 44px);
+  }
+
+  .tl-auth--slider .tl-auth-mobile .tl-mobile-brand-name {
+    font-size: clamp(17px, 4.8vw, 20px);
+  }
+
+  .tl-auth--slider .tl-auth-mobile .tl-mobile-heading {
+    margin-top: 10px;
+    font-size: clamp(28px, 7.6vw, 32px);
+  }
+
+  .tl-auth--slider .tl-auth-mobile .tl-mobile-sub {
+    margin-top: 5px;
+    font-size: 11.5px;
+  }
+
+  .tl-auth--slider .tl-auth-mobile .tl-mobile-card {
+    width: calc(100% - 24px);
+    padding: 14px clamp(14px, 5vw, 20px) 10px;
+    margin-bottom: 6px;
+    border-radius: 24px;
+  }
+
+  .tl-auth--slider .tl-auth-mobile .tl-mobile-switch button {
+    min-height: 40px;
+    font-size: 13px;
+  }
+
+  .tl-auth--slider .tl-auth-mobile .tl-mobile-form-panel.is-active {
+    padding-top: 12px;
+  }
+
+  .tl-auth--slider .tl-auth-mobile .tl-auth-group {
+    margin-bottom: 10px;
+  }
+
+  .tl-auth--slider .tl-auth-mobile .tl-auth-group input {
+    height: 46px;
+    font-size: 14px;
+  }
+
+  .tl-auth--slider .tl-auth-mobile .tl-auth-show-password {
+    min-height: 40px;
+  }
+
+  .tl-auth--slider .tl-auth-mobile .tl-auth-submit {
+    min-height: 46px;
+    height: 46px;
+    font-size: 14px;
+  }
+
+  .tl-auth--slider .tl-auth-mobile .tl-auth-options-row {
+    margin-bottom: 6px;
+  }
+
+  .tl-auth--slider .tl-auth-mobile .tl-auth-remember {
+    font-size: 11.5px;
+  }
+
+  .tl-auth--slider .tl-auth-mobile .tl-auth-forgot-link {
+    min-height: 38px;
+    font-size: 11.5px;
+  }
+
+  .tl-auth--slider .tl-auth-mobile .tl-auth-card-footer {
+    margin-top: 10px;
+    padding-top: 8px;
+    font-size: 11.5px;
+  }
+
+  .tl-auth--slider .tl-auth-mobile .tl-auth-card-footer .tl-auth-link-button,
+  .tl-auth--slider .tl-auth-mobile .tl-auth-card-footer a {
+    min-height: 38px;
+    padding: 4px;
+    font-size: 12px;
+  }
+}

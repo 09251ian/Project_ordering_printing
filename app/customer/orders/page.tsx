@@ -4,6 +4,7 @@ import { getChatManagers, getCustomerOrdersPoll } from "@/lib/poll-data";
 import { CustomerOrdersList } from "@/components/customer/CustomerOrdersList";
 import { NewOrderModal } from "@/components/customer/NewOrderModal";
 import type { FabricRecord, ProductRecord } from "@/lib/types";
+import "./orders.css";
 
 export const instant = false;
 
@@ -27,8 +28,8 @@ export default async function CustomerOrdersPage() {
   `) as unknown as FabricRecord[];
 
   return (
-    <div>
-      <div className="tl-page-head">
+    <div className="po-root">
+      <div className="tl-page-head po-head">
         <div>
           <span className="tl-eyebrow">YOUR ACTIVITY</span>
           <h1>Your Orders.</h1>
