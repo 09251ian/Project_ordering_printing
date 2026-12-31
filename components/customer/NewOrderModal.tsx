@@ -59,7 +59,7 @@ export function NewOrderModal({
               aria-modal="true"
               aria-label="New Order"
               onClick={(event) => event.stopPropagation()}
-              className="tl-new-order-modal"
+              className={`tl-new-order-modal ${isCustomer ? "tl-new-order-modal--studio" : ""}`}
             >
               <div className="tl-new-order-head">
                 <h2>New Order</h2>

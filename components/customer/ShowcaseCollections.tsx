@@ -1,8 +1,9 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import type { ShowcaseCategory, ShowcaseItem } from "@/lib/showcase";
+import { ShowcaseCarousel3D } from "@/components/customer/ShowcaseCarousel3D";
 
 function ShowcaseDetail({
   item,
@@ -92,13 +93,6 @@ export function ShowcaseCollections({
 }: {
   categories: ShowcaseCategory[];
 }) {
-  const carouselRefs = useRef<Record<string, HTMLDivElement | null>>({});
-  const dragStates = useRef<
-    Record<
-      string,
-      { startX: number; scrollLeft: number; dragging: boolean; moved: boolean }
-    >
-  >({});
   const [active, setActive] = useState<{
     item: ShowcaseItem;
     categoryName: string;
@@ -119,58 +113,6 @@ export function ShowcaseCollections({
     activeCategory === "all"
       ? categories
       : categories.filter((category) => category.id === activeCategory);
-
-  function scrollCarousel(categoryId: string, direction: number) {
-    const carousel = carouselRefs.current[categoryId];
-    if (!carousel) return;
-    carousel.scrollBy({
-      left: direction * carousel.clientWidth * 0.75,
-      behavior: "smooth",
-    });
-  }
-
-  function handlePointerDown(
-    event: React.PointerEvent<HTMLDivElement>,
-    categoryId: string
-  ) {
-    const carousel = carouselRefs.current[categoryId];
-    if (!carousel || event.pointerType === "touch") return;
-
-    dragStates.current[categoryId] = {
-      startX: event.clientX,
-      scrollLeft: carousel.scrollLeft,
-      dragging: true,
-      moved: false,
-    };
-
-    carousel.classList.add("is-dragging");
-    carousel.setPointerCapture(event.pointerId);
-  }
-
-  function handlePointerMove(
-    event: React.PointerEvent<HTMLDivElement>,
-    categoryId: string
-  ) {
-    const carousel = carouselRefs.current[categoryId];
-    const state = dragStates.current[categoryId];
-    if (!carousel || !state?.dragging) return;
-
-    if (Math.abs(event.clientX - state.startX) > 8) state.moved = true;
-    carousel.scrollLeft = state.scrollLeft - (event.clientX - state.startX);
-  }
-
-  function handlePointerUp(categoryId: string) {
-    const carousel = carouselRefs.current[categoryId];
-    if (!carousel) return;
-    const state = dragStates.current[categoryId];
-    dragStates.current[categoryId] = {
-      startX: 0,
-      scrollLeft: 0,
-      dragging: false,
-      moved: state?.moved ?? false,
-    };
-    carousel.classList.remove("is-dragging");
-  }
 
   return (
     <>
@@ -206,71 +148,15 @@ export function ShowcaseCollections({
               <h3>{category.name}</h3>
               <p>{category.description}</p>
             </div>
-
-            <div className="tl-category-controls">
-              <button
-                type="button"
-                onClick={() => scrollCarousel(category.id, -1)}
-                aria-label={`Previous ${category.name}`}
-              >
-                ←
-              </button>
-              <button
-                type="button"
-                onClick={() => scrollCarousel(category.id, 1)}
-                aria-label={`Next ${category.name}`}
-              >
-                →
-              </button>
-            </div>
           </div>
 
-          <div
-            className="tl-carousel"
-            ref={(element) => {
-              carouselRefs.current[category.id] = element;
-            }}
-            onPointerDown={(event) => handlePointerDown(event, category.id)}
-            onPointerMove={(event) => handlePointerMove(event, category.id)}
-            onPointerUp={() => handlePointerUp(category.id)}
-            onPointerCancel={() => handlePointerUp(category.id)}
-            onClickCapture={(event) => {
-              const state = dragStates.current[category.id];
-              if (state?.moved) {
-                event.preventDefault();
-                event.stopPropagation();
-                state.moved = false;
-              }
-            }}
-          >
-            {category.items.map((item) =>
-              item.image ? (
-              <button
-                type="button"
-                className="tl-card"
-                key={item.id}
-                onClick={() => setActive({ item, categoryName: category.name })}
-                aria-label={`View ${item.name}`}
-              >
-                <span className="tl-card-art">
-                  <Image
-                    src={item.image}
-                    alt={item.name}
-                    width={880}
-                    height={1184}
-                    sizes="(max-width: 600px) 78vw, (max-width: 900px) 40vw, 280px"
-                    className="tl-card-img"
-                  />
-                  <span className="tl-card-tag">{category.name}</span>
-                </span>
-                <span className="tl-card-info">
-                  <strong>{item.name}</strong>
-                  <small>{item.print} · {item.fabric}</small>
-                </span>
-              </button>
-              ) : null
-            )}
-          </div>
+          <ShowcaseCarousel3D
+            items={category.items}
+            categoryName={category.name}
+            onViewDetails={(item) =>
+              setActive({ item, categoryName: category.name })
+            }
+          />
         </section>
       ))}
 

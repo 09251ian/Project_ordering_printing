@@ -81,11 +81,7 @@ export function CustomerBottomNav() {
           <Link
             key={item.href}
             href={item.href}
-            className={
-              "tl-nav-item" +
-              (item.href === "/customer/orders" ? " tl-nav-item-elevated" : "") +
-              (active ? " active" : "")
-            }
+            className={"tl-nav-item" + (active ? " active" : "")}
             aria-current={active ? "page" : undefined}
           >
             <span className="tl-nav-icon">{item.icon}</span>
