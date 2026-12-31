@@ -75,6 +75,55 @@ export function NewOrderForm({
   const [dragging, setDragging] = useState(false);
   const [fabricPreview, setFabricPreview] = useState<FabricRecord | null>(null);
   const swatchRefs = useRef<Record<number, HTMLButtonElement | null>>({});
+  const fabricClickTimerRef = useRef<number | null>(null);
+  const fabricLastClickRef = useRef<{ id: number; time: number } | null>(null);
+  const DOUBLE_CLICK_DELAY = 300;
+
+  function handleFabricSwatchClick(fabric: FabricRecord, now: number) {
+    const last = fabricLastClickRef.current;
+    if (last && last.id === fabric.fabric_id && now - last.time < DOUBLE_CLICK_DELAY) {
+      // Double click: open enlarged preview only, do not change selection.
+      if (fabricClickTimerRef.current !== null) {
+        window.clearTimeout(fabricClickTimerRef.current);
+        fabricClickTimerRef.current = null;
+      }
+      fabricLastClickRef.current = null;
+      setFabricPreview(fabric);
+      return;
+    }
+    fabricLastClickRef.current = { id: fabric.fabric_id, time: now };
+    if (fabricClickTimerRef.current !== null) {
+      window.clearTimeout(fabricClickTimerRef.current);
+    }
+    fabricClickTimerRef.current = window.setTimeout(() => {
+      // Single click: select fabric.
+      setFabricId(String(fabric.fabric_id));
+      fabricClickTimerRef.current = null;
+    }, DOUBLE_CLICK_DELAY);
+  }
+
+  // Close enlarged preview on Escape.
+  useEffect(() => {
+    if (!fabricPreview) return;
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setFabricPreview(null);
+        event.stopImmediatePropagation();
+      }
+    }
+    window.addEventListener("keydown", onKeyDown, true);
+    return () => window.removeEventListener("keydown", onKeyDown, true);
+  }, [fabricPreview]);
+
+  // Clear pending single-click timer on unmount.
+  useEffect(() => {
+    return () => {
+      if (fabricClickTimerRef.current !== null) {
+        window.clearTimeout(fabricClickTimerRef.current);
+        fabricClickTimerRef.current = null;
+      }
+    };
+  }, []);
   const pointerStartRef = useRef<{ x: number; rotation: number; moved: boolean } | null>(null);
   const rotationRef = useRef(0);
 
@@ -560,10 +609,7 @@ export function NewOrderForm({
                 key={fabric.fabric_id}
                 role="listitem"
                 className={`tl-studio-swatch ${active ? "is-active" : ""}`}
-                onClick={() => {
-                  setFabricId(String(fabric.fabric_id));
-                  setFabricPreview(fabric);
-                }}
+                onClick={(event) => handleFabricSwatchClick(fabric, event.timeStamp)}
                 ref={(el) => {
                   swatchRefs.current[fabric.fabric_id] = el;
                 }}
@@ -584,7 +630,7 @@ export function NewOrderForm({
         </div>
 
         <p className="tl-studio-hint">
-          Click a swatch to select and enlarge preview.
+          Single click to select. Double click to enlarge preview.
         </p>
 
         <div className="tl-studio-field">
