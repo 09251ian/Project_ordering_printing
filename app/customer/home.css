@@ -1,0 +1,300 @@
+/* =========================================================
+   PM GRAFICOS — CUSTOMER HOME (Phase 2 redesign)
+   Scoped to .tl-home. Noticeable visual transformation.
+   ========================================================= */
+
+.tl-home {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+/* Mobile greeting becomes a compact app-style identity chip */
+.tl-home .tl-mobile-greeting {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(197, 162, 99, 0.18), rgba(41, 42, 47, 0.7));
+  border: 1px solid rgba(208, 210, 213, 0.22);
+  box-shadow: 0 8px 24px rgba(25, 26, 31, 0.35);
+  backdrop-filter: blur(14px);
+}
+
+.tl-home .tl-mobile-greeting-avatar {
+  width: 38px;
+  height: 38px;
+  font-size: 16px;
+  border-color: rgba(197, 162, 99, 0.6);
+}
+
+.tl-home .tl-mobile-greeting-text strong {
+  font-size: 16px;
+}
+
+.tl-home .tl-mobile-greeting-link {
+  min-height: 34px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: rgba(197, 162, 99, 0.16);
+  border-color: rgba(197, 162, 99, 0.4);
+  color: #f0dcb8;
+}
+
+/* Hero: compact premium glass panel */
+.tl-home .tl-hero {
+  margin: 0;
+  padding: 24px clamp(20px, 3vw, 32px);
+  border-radius: 20px;
+  background:
+    radial-gradient(420px 260px at 100% 0%, rgba(197, 162, 99, 0.18), transparent 70%),
+    radial-gradient(360px 240px at 0% 100%, rgba(197, 162, 99, 0.22), transparent 70%),
+    linear-gradient(160deg, rgba(41, 42, 47, 0.72), rgba(25, 26, 31, 0.88));
+  border: 1px solid rgba(208, 210, 213, 0.24);
+  box-shadow: 0 18px 50px rgba(25, 26, 31, 0.45);
+  overflow: hidden;
+}
+
+.tl-home .tl-hero::after {
+  display: none;
+}
+
+.tl-home .tl-eyebrow {
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: #c5a263;
+}
+
+.tl-home .tl-hero h1 {
+  margin: 10px 0 8px;
+  font-size: clamp(34px, 4.6vw, 56px);
+  letter-spacing: -2px;
+  line-height: 1.02;
+}
+
+.tl-home .tl-hero h1 span {
+  background: linear-gradient(100deg, #c5a263, #C5A263 60%, #D0D2D5 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.tl-home .tl-hero p {
+  max-width: 460px;
+  font-size: 13px;
+  line-height: 1.7;
+  color: rgba(240, 240, 242, 0.78);
+}
+
+.tl-home .tl-hero-meta {
+  margin-top: 14px;
+  gap: 8px;
+}
+
+.tl-home .tl-hero-meta span {
+  padding: 6px 12px;
+  font-size: 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(208, 210, 213, 0.24);
+  color: rgba(240, 240, 242, 0.82);
+}
+
+/* Catalog heading */
+.tl-home .tl-catalog-heading {
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(208, 210, 213, 0.16);
+}
+
+.tl-home .tl-catalog-heading h2 {
+  font-size: clamp(22px, 2.6vw, 28px);
+  letter-spacing: -0.8px;
+}
+
+.tl-home .tl-catalog-note {
+  font-size: 8.5px;
+  letter-spacing: 1.4px;
+  color: rgba(197, 162, 99, 0.7);
+}
+
+/* Category sections */
+.tl-home .tl-category {
+  margin-bottom: 24px;
+}
+
+.tl-home .tl-category-heading {
+  margin-bottom: 10px;
+  gap: 12px;
+  align-items: flex-end;
+}
+
+.tl-home .tl-category-number {
+  font-size: 8.5px;
+  letter-spacing: 1.8px;
+  color: #c5a263;
+}
+
+.tl-home .tl-category-heading h3 {
+  margin: 4px 0 2px;
+  font-size: clamp(20px, 2.4vw, 26px);
+  letter-spacing: -0.6px;
+}
+
+.tl-home .tl-category-heading p {
+  font-size: 11.5px;
+  line-height: 1.6;
+  max-width: 360px;
+  color: rgba(164, 167, 174, 0.85);
+}
+
+/* Mobile category filters */
+.tl-home .tl-mobile-filters {
+  margin: 0 0 12px;
+  gap: 8px;
+  padding-bottom: 6px;
+}
+
+.tl-home .tl-filter-chip {
+  min-height: 36px;
+  padding: 0 14px;
+  font-size: 11.5px;
+  border-radius: 999px;
+  background: rgba(41, 42, 47, 0.6);
+  border-color: rgba(208, 210, 213, 0.2);
+  color: rgba(240, 240, 242, 0.78);
+  backdrop-filter: blur(12px);
+  transition: all 0.22s ease;
+}
+
+.tl-home .tl-filter-chip.is-active {
+  background: linear-gradient(145deg, rgba(197, 162, 99, 0.9), rgba(197, 162, 99, 0.75));
+  border-color: rgba(197, 162, 99, 0.6);
+  color: #F5F5F5;
+  box-shadow: 0 6px 18px rgba(197, 162, 99, 0.3);
+  transform: translateY(-1px);
+}
+
+/* 3D showcase */
+.tl-home .tl3d-root {
+  gap: 10px;
+}
+
+.tl-home .tl3d-stage-wrap {
+  height: 340px;
+  border-radius: 20px;
+  border-color: rgba(208, 210, 213, 0.2);
+  box-shadow:
+    0 24px 60px rgba(25, 26, 31, 0.5),
+    inset 0 0 50px rgba(0, 0, 0, 0.3);
+  background:
+    radial-gradient(520px 280px at 50% 100%, rgba(197, 162, 99, 0.24), transparent 70%),
+    radial-gradient(420px 240px at 50% 0%, rgba(208, 210, 213, 0.18), transparent 70%),
+    linear-gradient(180deg, #191A1E 0%, #292A2F 100%);
+}
+
+.tl-home .tl3d-info-hint {
+  font-size: 11.5px;
+  color: rgba(164, 167, 174, 0.85);
+  letter-spacing: 0.2px;
+}
+
+/* Closing message becomes a compact studio note */
+.tl-home .tl-message {
+  margin: 0;
+  padding: 16px 18px;
+  gap: 14px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, rgba(208, 210, 213, 0.14), rgba(41, 42, 47, 0.55));
+  border-color: rgba(208, 210, 213, 0.2);
+}
+
+.tl-home .tl-message-icon {
+  width: 40px;
+  height: 40px;
+  font-size: 18px;
+  border-radius: 12px;
+  background: rgba(197, 162, 99, 0.2);
+  color: #c5a263;
+}
+
+.tl-home .tl-message h3 {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.tl-home .tl-message p {
+  font-size: 11.5px;
+  line-height: 1.6;
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+  .tl-home {
+    gap: 16px;
+  }
+
+  .tl-home .tl-mobile-greeting {
+    padding: 10px 12px;
+    border-radius: 14px;
+  }
+
+  .tl-home .tl-hero {
+    padding: 20px 18px;
+    border-radius: 18px;
+  }
+
+  .tl-home .tl-hero h1 {
+    font-size: clamp(30px, 9vw, 40px);
+  }
+
+  .tl-home .tl-hero p {
+    font-size: 12.5px;
+  }
+
+  .tl-home .tl-catalog-heading {
+    padding-bottom: 8px;
+    margin-bottom: 10px;
+  }
+
+  .tl-home .tl-catalog-heading h2 {
+    font-size: 20px;
+  }
+
+  .tl-home .tl-category {
+    margin-bottom: 20px;
+  }
+
+  .tl-home .tl-category-heading h3 {
+    font-size: 20px;
+  }
+
+  .tl-home .tl3d-stage-wrap {
+    height: 260px;
+    border-radius: 18px;
+  }
+
+  .tl-home .tl-message {
+    padding: 14px 16px;
+    gap: 12px;
+  }
+}
+
+/* Desktop */
+@media (min-width: 800px) {
+  .tl-home .tl-hero {
+    padding: 28px 32px;
+  }
+
+  .tl-home .tl3d-stage-wrap {
+    height: 380px;
+  }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .tl-home * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

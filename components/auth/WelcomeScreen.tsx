@@ -67,6 +67,11 @@ export function WelcomeScreen() {
     <main
       className={`tl-welcome ${dmSans.variable} ${outfit.variable} ${playfair.variable}`}
     >
+      <script
+        dangerouslySetInnerHTML={{
+          __html: `(function(){try{var t=localStorage.getItem('pm-theme');if(t!=='light')t='dark';document.documentElement.setAttribute('data-theme',t);}catch(e){}})();`,
+        }}
+      />
       <div className="tl-welcome-collage" aria-hidden="true">
         <div className="tl-welcome-column tl-welcome-col-left">
           {LEFT_PHONES.map((phone, index) => (

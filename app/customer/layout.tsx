@@ -1,21 +1,23 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
-import { DM_Sans, Outfit } from "next/font/google";
+import { Inter, Montserrat } from "next/font/google";
 import { requireCustomer } from "@/lib/auth";
 import { NotificationBell } from "@/components/customer/NotificationBell";
 import { CustomerBottomNav } from "@/components/customer/CustomerBottomNav";
+import { ThemeToggle } from "@/components/theme/ThemeToggle";
+import "./design-tokens.css";
 import "./customer.css";
 
 export const instant = false;
 
-const dmSans = DM_Sans({
+const inter = Inter({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
+  weight: ["400", "500", "600", "700"],
   variable: "--tl-font-body",
 });
 
-const outfit = Outfit({
+const montserrat = Montserrat({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700", "800"],
   variable: "--tl-font-head",
@@ -33,7 +35,13 @@ export default async function CustomerLayout({
   await requireCustomer();
 
   return (
-    <div className={`tl-app ${dmSans.variable} ${outfit.variable}`}>
+    <>
+      <script
+        dangerouslySetInnerHTML={{
+          __html: `(function(){try{var t=localStorage.getItem('pm-theme');if(t!=='light')t='dark';document.documentElement.setAttribute('data-theme',t);}catch(e){}})();`,
+        }}
+      />
+      <div className={`tl-app ${inter.variable} ${montserrat.variable}`}>
       <div className="tl-backdrop" aria-hidden="true" />
       <div className="tl-grain" aria-hidden="true" />
 
@@ -50,6 +58,7 @@ export default async function CustomerLayout({
         </Link>
 
         <div className="tl-header-right">
+          <ThemeToggle />
           <span className="tl-caption">CUSTOM PRINTING STUDIO</span>
           <div className="tl-bell">
             <NotificationBell />
@@ -61,5 +70,6 @@ export default async function CustomerLayout({
 
       <CustomerBottomNav />
     </div>
+    </>
   );
 }

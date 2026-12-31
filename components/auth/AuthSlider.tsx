@@ -5,12 +5,13 @@ import Image from "next/image";
 import { dmSans, outfit, playfair } from "./authFonts";
 import { LoginForm } from "./LoginForm";
 import { RegisterForm } from "./RegisterForm";
+import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import "./auth.css";
 
 const AUTH_SLIDES = [
-  { src: "/auth/tshirts.jpg", alt: "" },
-  { src: "/auth/hoodies.jpg", alt: "" },
-  { src: "/auth/polos.jpg", alt: "" },
+  { src: "/auth/studio.jpg", alt: "PM GRAFICOS printing studio" },
+  { src: "/auth/studio.jpg", alt: "PM GRAFICOS printing studio" },
+  { src: "/auth/studio.jpg", alt: "PM GRAFICOS printing studio" },
 ];
 
 type AuthSliderProps = {
@@ -25,11 +26,16 @@ export function AuthSlider({ initialMode = "signin" }: AuthSliderProps) {
       className={`tl-auth tl-auth--slider ${dmSans.variable} ${outfit.variable} ${playfair.variable}`}
       data-mode={mode}
     >
+      <script
+        dangerouslySetInnerHTML={{
+          __html: `(function(){try{var t=localStorage.getItem('pm-theme');if(t!=='light')t='dark';document.documentElement.setAttribute('data-theme',t);}catch(e){}})();`,
+        }}
+      />
       <div className="tl-auth-desktop">
         <div className="tl-auth-slides" aria-hidden="true">
           {AUTH_SLIDES.map((slide, index) => (
             <div
-              key={slide.src}
+              key={`${slide.src}-${index}`}
               className={`tl-auth-slide tl-auth-slide-${index + 1}`}
             >
               <Image
@@ -59,6 +65,7 @@ export function AuthSlider({ initialMode = "signin" }: AuthSliderProps) {
           </div>
 
           <span className="tl-auth-caption">CUSTOM PRINTING STUDIO</span>
+          <ThemeToggle />
         </nav>
 
         <section className="tl-auth-container">

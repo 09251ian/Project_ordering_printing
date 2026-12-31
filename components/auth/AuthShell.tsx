@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { DM_Sans, Outfit } from "next/font/google";
+import "@/app/customer/design-tokens.css";
 import "./auth.css";
 
 const dmSans = DM_Sans({
@@ -15,9 +16,9 @@ const outfit = Outfit({
 });
 
 const AUTH_SLIDES = [
-  { src: "/auth/tshirts.jpg", alt: "" },
-  { src: "/auth/hoodies.jpg", alt: "" },
-  { src: "/auth/polos.jpg", alt: "" },
+  { src: "/auth/studio.jpg", alt: "PM GRAFICOS printing studio" },
+  { src: "/auth/studio.jpg", alt: "PM GRAFICOS printing studio" },
+  { src: "/auth/studio.jpg", alt: "PM GRAFICOS printing studio" },
 ];
 
 type AuthShellProps = {
@@ -46,7 +47,7 @@ export function AuthShell({
       <div className="tl-auth-slides" aria-hidden="true">
         {AUTH_SLIDES.map((slide, index) => (
           <div
-            key={slide.src}
+            key={`${slide.src}-${index}`}
             className={`tl-auth-slide tl-auth-slide-${index + 1}`}
           >
             <Image

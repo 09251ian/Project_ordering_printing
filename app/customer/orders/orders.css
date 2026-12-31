@@ -28,11 +28,10 @@
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(900px 600px at 78% 10%, rgba(197, 162, 99, 0.1), transparent 65%),
-    radial-gradient(820px 620px at 8% 18%, rgba(57, 127, 155, 0.12), transparent 65%),
-    radial-gradient(700px 520px at 50% 102%, rgba(193, 123, 157, 0.08), transparent 70%),
-    repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.018) 0 1px, transparent 1px 7px),
-    linear-gradient(180deg, #0e0d0c 0%, #121010 46%, #0c0b0a 100%);
+    radial-gradient(900px 600px at 78% 10%, rgba(197, 162, 99, 0.14), transparent 65%),
+    radial-gradient(820px 620px at 8% 18%, rgba(197, 162, 99, 0.16), transparent 65%),
+    radial-gradient(700px 520px at 50% 102%, rgba(208, 210, 213, 0.12), transparent 70%),
+    linear-gradient(180deg, #101114 0%, #16171B 46%, #101114 100%);
 }
 
 .po-root .po-ic {
@@ -63,7 +62,7 @@
   color: var(--po-ink);
   font-family: var(--po-serif);
   font-size: clamp(38px, 5.4vw, 64px);
-  font-weight: 400;
+  font-weight: 700;
   letter-spacing: -0.02em;
   line-height: 1;
 }
@@ -93,7 +92,7 @@
   border: 1px solid var(--po-line);
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.04);
-  color: rgba(244, 237, 226, 0.74);
+  color: rgba(240, 240, 242, 0.74);
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.04em;
@@ -116,8 +115,8 @@
 
 .po-chip.is-active {
   border-color: rgba(197, 162, 99, 0.65);
-  background: linear-gradient(145deg, rgba(197, 162, 99, 0.24), rgba(57, 127, 155, 0.18));
-  color: #fff7ea;
+  background: linear-gradient(145deg, rgba(197, 162, 99, 0.24), rgba(197, 162, 99, 0.18));
+  color: #191A1E;
   box-shadow:
     0 8px 22px rgba(0, 0, 0, 0.35),
     inset 0 1px 0 rgba(255, 255, 255, 0.14);
@@ -164,6 +163,8 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
+  opacity: 1;
+  transition: opacity 350ms ease-in-out;
   background: radial-gradient(70% 38% at 50% 0%, rgba(255, 214, 160, 0.16), transparent 70%);
 }
 
@@ -198,6 +199,8 @@
 .po-niche-light {
   display: block;
   align-self: center;
+  opacity: 1;
+  transition: opacity 350ms ease-in-out;
   width: 46px;
   height: 5px;
   margin: 4px 0 10px;
@@ -228,6 +231,8 @@
   inset: 0;
   z-index: 1;
   pointer-events: none;
+  opacity: 1;
+  transition: opacity 350ms ease-in-out;
   background: radial-gradient(58% 42% at 50% 0%, rgba(255, 224, 178, 0.28), transparent 72%);
 }
 
@@ -330,24 +335,24 @@
 .po-pill-warn {
   border-color: rgba(197, 162, 99, 0.55);
   background: rgba(197, 162, 99, 0.16);
-  color: #f0dcb8;
+  color: #e6c995;
 }
 
 .po-pill-info {
-  border-color: rgba(57, 127, 155, 0.6);
-  background: rgba(57, 127, 155, 0.22);
-  color: #d3e9f2;
+  border-color: rgba(197, 162, 99, 0.6);
+  background: rgba(197, 162, 99, 0.22);
+  color: #D0D2D5;
 }
 
 .po-pill-neutral {
-  border-color: rgba(190, 195, 202, 0.3);
-  background: rgba(190, 195, 202, 0.1);
+  border-color: rgba(208, 210, 213, 0.3);
+  background: rgba(208, 210, 213, 0.1);
   color: var(--po-ink);
 }
 
 .po-niche-status {
   margin-top: 2px;
-  color: rgba(244, 237, 226, 0.56);
+  color: rgba(240, 240, 242, 0.56);
   font-size: 11px;
   line-height: 1.45;
   overflow-wrap: anywhere;
@@ -396,7 +401,7 @@
   border: 1px solid var(--po-line);
   border-radius: 10px;
   background: rgba(255, 255, 255, 0.045);
-  color: rgba(244, 237, 226, 0.86);
+  color: rgba(240, 240, 242, 0.86);
   font-size: 11px;
   font-weight: 600;
   white-space: nowrap;
@@ -409,7 +414,7 @@
 }
 
 .po-mini:hover {
-  border-color: rgba(244, 237, 226, 0.3);
+  border-color: rgba(240, 240, 242, 0.3);
   background: rgba(255, 255, 255, 0.1);
   transform: translateY(-1px);
 }
@@ -421,7 +426,7 @@
 .po-mini-gold {
   border-color: rgba(197, 162, 99, 0.5);
   background: rgba(197, 162, 99, 0.12);
-  color: #f0dcb8;
+  color: #191A1E;
 }
 
 .po-mini-gold:hover {
@@ -447,7 +452,7 @@
   height: 7px;
   border-radius: 50%;
   background: var(--po-pink);
-  box-shadow: 0 0 0 3px rgba(193, 123, 157, 0.22);
+  box-shadow: 0 0 0 3px rgba(208, 210, 213, 0.22);
 }
 
 /* ---------------- Empty state ---------------- */
@@ -479,7 +484,7 @@
   color: var(--po-ink);
   font-family: var(--po-serif);
   font-size: clamp(26px, 4vw, 36px);
-  font-weight: 400;
+  font-weight: 700;
   letter-spacing: -0.015em;
 }
 
@@ -503,10 +508,10 @@
   color: var(--po-ink);
   background:
     radial-gradient(900px 640px at 62% 34%, rgba(197, 162, 99, 0.1), transparent 66%),
-    radial-gradient(700px 520px at 12% 78%, rgba(57, 127, 155, 0.1), transparent 70%),
-    radial-gradient(560px 420px at 88% 70%, rgba(193, 123, 157, 0.07), transparent 70%),
+    radial-gradient(700px 520px at 12% 78%, rgba(197, 162, 99, 0.1), transparent 70%),
+    radial-gradient(560px 420px at 88% 70%, rgba(208, 210, 213, 0.07), transparent 70%),
     repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.018) 0 1px, transparent 1px 8px),
-    linear-gradient(180deg, #0b0a09 0%, #100e0d 48%, #090807 100%);
+    linear-gradient(180deg, #292A2F 0%, #292A2F 48%, #292A2F 100%);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   animation: poOverlayIn 0.45s ease both;
@@ -544,12 +549,12 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 18px clamp(16px, 4vw, 54px);
+  padding: 18px clamp(16px, 4vw, 40px);
   background: linear-gradient(180deg, rgba(11, 10, 9, 0.94) 0%, rgba(11, 10, 9, 0.72) 68%, transparent 100%);
 }
 
 .po-focus-brand {
-  color: rgba(244, 237, 226, 0.66);
+  color: rgba(240, 240, 242, 0.66);
   font-size: 10px;
   font-weight: 600;
   letter-spacing: 0.34em;
@@ -589,7 +594,7 @@
   overflow: hidden;
   border: 1px solid rgba(197, 162, 99, 0.14);
   border-radius: 16px;
-  background: linear-gradient(180deg, #1b1714, #0c0a09);
+  background: linear-gradient(180deg, #292A2F, #292A2F);
   opacity: 0.55;
   filter: brightness(0.5) blur(3px) saturate(0.8);
   transform: translateY(-50%);
@@ -616,12 +621,12 @@
   display: grid;
   grid-template-columns: minmax(0, 390px) minmax(0, 1fr);
   align-items: center;
-  gap: clamp(20px, 4vw, 64px);
+  gap: clamp(20px, 4vw, 48px);
   width: 100%;
   max-width: 1320px;
   min-height: calc(100dvh - 90px);
   margin: 0 auto;
-  padding: 6px clamp(20px, 4vw, 54px) 150px;
+  padding: 6px clamp(20px, 4vw, 40px) 112px;
 }
 
 /* Left information panel */
@@ -713,7 +718,7 @@
   color: var(--po-ink);
   font-family: var(--po-serif);
   font-size: clamp(34px, 3.4vw, 46px);
-  font-weight: 400;
+  font-weight: 700;
   line-height: 1;
   letter-spacing: -0.02em;
 }
@@ -740,7 +745,7 @@
 }
 
 .po-order-statusnote {
-  color: rgba(244, 237, 226, 0.58);
+  color: rgba(240, 240, 242, 0.58);
   font-size: 11.5px;
   line-height: 1.4;
 }
@@ -763,7 +768,7 @@
   align-items: center;
   gap: 8px;
   margin: 0 0 8px;
-  color: rgba(244, 237, 226, 0.66);
+  color: rgba(240, 240, 242, 0.66);
   font-size: 9.5px;
   font-weight: 700;
   letter-spacing: 0.22em;
@@ -788,7 +793,7 @@
   justify-content: space-between;
   gap: 14px;
   padding: 7px 0;
-  border-bottom: 1px solid rgba(244, 237, 226, 0.07);
+  border-bottom: 1px solid rgba(240, 240, 242, 0.07);
   font-size: 12.5px;
 }
 
@@ -830,7 +835,7 @@
   color: var(--po-ink);
   font-family: var(--po-serif);
   font-size: 15px;
-  font-weight: 400;
+  font-weight: 700;
   line-height: 1.25;
 }
 
@@ -884,7 +889,7 @@
   place-items: center;
   width: 18px;
   height: 18px;
-  border: 1px solid rgba(244, 237, 226, 0.12);
+  border: 1px solid rgba(240, 240, 242, 0.12);
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.08);
   color: var(--po-muted);
@@ -893,15 +898,15 @@
 }
 
 .po-step.done .dot {
-  border-color: rgba(57, 127, 155, 0.8);
-  background: rgba(57, 127, 155, 0.55);
-  color: #eaf5fa;
+  border-color: rgba(197, 162, 99, 0.8);
+  background: rgba(197, 162, 99, 0.55);
+  color: #D0D2D5;
 }
 
 .po-step.current .dot {
   border-color: rgba(230, 201, 149, 0.8);
-  background: linear-gradient(145deg, var(--po-gold), #a8844a);
-  color: #1b1510;
+  background: linear-gradient(145deg, var(--po-gold), #c5a263);
+  color: #292A2F;
   box-shadow: 0 0 0 3px rgba(197, 162, 99, 0.18);
 }
 
@@ -944,7 +949,7 @@
   margin-top: 5px;
   border-radius: 50%;
   background: var(--po-blue);
-  box-shadow: 0 0 0 3px rgba(57, 127, 155, 0.18);
+  box-shadow: 0 0 0 3px rgba(197, 162, 99, 0.18);
 }
 
 .po-update-dot.is-danger {
@@ -977,13 +982,13 @@
 }
 
 .po-update-head time {
-  color: rgba(244, 237, 226, 0.5);
+  color: rgba(240, 240, 242, 0.5);
   font-size: 10px;
 }
 
 .po-update p {
   margin: 2px 0 0;
-  color: rgba(244, 237, 226, 0.8);
+  color: rgba(240, 240, 242, 0.8);
   font-size: 11.5px;
   line-height: 1.5;
   overflow-wrap: anywhere;
@@ -1037,7 +1042,7 @@
 }
 
 .po-btn:hover {
-  border-color: rgba(244, 237, 226, 0.32);
+  border-color: rgba(240, 240, 242, 0.32);
   background: linear-gradient(160deg, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0.05));
   transform: translateY(-1px);
 }
@@ -1055,8 +1060,8 @@
 .po-btn-gold {
   grid-column: 1 / -1;
   border-color: rgba(197, 162, 99, 0.62);
-  background: linear-gradient(145deg, rgba(197, 162, 99, 0.34), rgba(197, 162, 99, 0.14) 55%, rgba(57, 127, 155, 0.2));
-  color: #fff7ea;
+  background: linear-gradient(145deg, rgba(197, 162, 99, 0.34), rgba(197, 162, 99, 0.14) 55%, rgba(197, 162, 99, 0.2));
+  color: #191A1E;
   box-shadow:
     0 14px 30px rgba(0, 0, 0, 0.36),
     0 0 26px rgba(197, 162, 99, 0.16),
@@ -1065,29 +1070,29 @@
 
 .po-btn-gold:hover {
   border-color: rgba(230, 201, 149, 0.85);
-  background: linear-gradient(145deg, rgba(197, 162, 99, 0.46), rgba(197, 162, 99, 0.2) 55%, rgba(57, 127, 155, 0.26));
+  background: linear-gradient(145deg, rgba(197, 162, 99, 0.46), rgba(197, 162, 99, 0.2) 55%, rgba(197, 162, 99, 0.26));
 }
 
 .po-btn-blue {
-  border-color: rgba(57, 127, 155, 0.55);
-  background: linear-gradient(150deg, rgba(57, 127, 155, 0.32), rgba(57, 127, 155, 0.12));
-  color: #e6f3f8;
+  border-color: rgba(197, 162, 99, 0.55);
+  background: linear-gradient(150deg, rgba(197, 162, 99, 0.32), rgba(197, 162, 99, 0.12));
+  color: #191A1E;
 }
 
 .po-btn-blue:hover {
-  border-color: rgba(57, 127, 155, 0.85);
-  background: linear-gradient(150deg, rgba(57, 127, 155, 0.46), rgba(57, 127, 155, 0.2));
+  border-color: rgba(197, 162, 99, 0.85);
+  background: linear-gradient(150deg, rgba(197, 162, 99, 0.46), rgba(197, 162, 99, 0.2));
 }
 
 .po-btn-pink {
-  border-color: rgba(193, 123, 157, 0.6);
-  background: linear-gradient(150deg, rgba(193, 123, 157, 0.34), rgba(193, 123, 157, 0.12));
-  color: #fbeaf1;
+  border-color: rgba(208, 210, 213, 0.6);
+  background: linear-gradient(150deg, rgba(208, 210, 213, 0.34), rgba(208, 210, 213, 0.12));
+  color: #191A1E;
 }
 
 .po-btn-pink:hover {
-  border-color: rgba(193, 123, 157, 0.9);
-  background: linear-gradient(150deg, rgba(193, 123, 157, 0.48), rgba(193, 123, 157, 0.2));
+  border-color: rgba(208, 210, 213, 0.9);
+  background: linear-gradient(150deg, rgba(208, 210, 213, 0.48), rgba(208, 210, 213, 0.2));
 }
 
 .po-btn-danger {
@@ -1119,7 +1124,7 @@
   padding: 0 4px;
   border: 0;
   background: none;
-  color: rgba(244, 237, 226, 0.82);
+  color: rgba(240, 240, 242, 0.82);
   font-size: 10px;
   font-weight: 600;
   letter-spacing: 0.22em;
@@ -1174,7 +1179,7 @@
 
 .po-count {
   min-width: 58px;
-  color: rgba(244, 237, 226, 0.7);
+  color: rgba(240, 240, 242, 0.7);
   font-size: 10px;
   letter-spacing: 0.24em;
   text-align: center;
@@ -1230,7 +1235,7 @@
   overflow: hidden;
   border: 1px solid rgba(197, 162, 99, 0.5);
   border-radius: 16px;
-  background: linear-gradient(180deg, #2c241d 0%, #1a1513 52%, #0d0b0a 100%);
+  background: linear-gradient(180deg, #292A2F 0%, #292A2F 52%, #292A2F 100%);
   box-shadow:
     0 40px 90px rgba(0, 0, 0, 0.65),
     0 0 0 1px rgba(0, 0, 0, 0.6),
@@ -1268,7 +1273,7 @@
   width: 54px;
   height: 5px;
   border-radius: 999px;
-  background: linear-gradient(90deg, rgba(197, 162, 99, 0.2), #f6dfb4, rgba(197, 162, 99, 0.2));
+  background: linear-gradient(90deg, rgba(197, 162, 99, 0.2), #e6c995, rgba(197, 162, 99, 0.2));
   box-shadow: 0 0 22px 6px rgba(246, 223, 180, 0.45);
   transform: translateX(-50%);
 }
@@ -1283,7 +1288,7 @@
   height: 100%;
   overflow: hidden;
   border-radius: 10px;
-  background: radial-gradient(80% 70% at 50% 30%, #3b3026 0%, #201a16 60%, #0e0c0b 100%);
+  background: radial-gradient(80% 70% at 50% 30%, #292A2F 0%, #292A2F 60%, #292A2F 100%);
   box-shadow:
     inset 0 0 0 1px rgba(197, 162, 99, 0.22),
     inset 0 18px 36px rgba(0, 0, 0, 0.55);
@@ -1317,7 +1322,7 @@
   border: 1px solid rgba(197, 162, 99, 0.45);
   border-radius: 999px;
   background: rgba(13, 11, 10, 0.72);
-  color: #f0dcb8;
+  color: #e6c995;
   font-size: 9.5px;
   letter-spacing: 0.24em;
   text-overflow: ellipsis;
@@ -1337,7 +1342,7 @@
   color: var(--po-ink);
   font-family: var(--po-serif);
   font-size: 18px;
-  font-weight: 400;
+  font-weight: 700;
   line-height: 1.3;
   overflow-wrap: anywhere;
 }
@@ -1369,7 +1374,7 @@
   color: var(--po-ink);
   background:
     radial-gradient(120% 80% at 100% 0%, rgba(197, 162, 99, 0.14), transparent 55%),
-    radial-gradient(100% 70% at 0% 100%, rgba(57, 127, 155, 0.16), transparent 60%),
+    radial-gradient(100% 70% at 0% 100%, rgba(197, 162, 99, 0.16), transparent 60%),
     linear-gradient(170deg, rgba(30, 27, 25, 0.97), rgba(14, 12, 11, 0.98));
   box-shadow:
     0 34px 90px rgba(0, 0, 0, 0.7),
@@ -1393,7 +1398,7 @@
 .po-root .tl-modal > h2 {
   color: var(--po-ink);
   font-family: var(--po-serif);
-  font-weight: 400;
+  font-weight: 700;
   letter-spacing: -0.01em;
 }
 
@@ -1433,8 +1438,8 @@
   padding: 0 18px;
   border: 1px solid rgba(197, 162, 99, 0.55);
   border-radius: 12px;
-  background: linear-gradient(145deg, rgba(197, 162, 99, 0.34), rgba(197, 162, 99, 0.14) 55%, rgba(57, 127, 155, 0.22));
-  color: #fff7ea;
+  background: linear-gradient(145deg, rgba(197, 162, 99, 0.34), rgba(197, 162, 99, 0.14) 55%, rgba(197, 162, 99, 0.22));
+  color: #4e4e4e;
   font-size: 12.5px;
   font-weight: 600;
   letter-spacing: 0.03em;
@@ -1455,7 +1460,7 @@
 
 .po-root .tl-button:hover {
   border-color: rgba(230, 201, 149, 0.85);
-  background: linear-gradient(145deg, rgba(197, 162, 99, 0.46), rgba(197, 162, 99, 0.2) 55%, rgba(57, 127, 155, 0.28));
+  background: linear-gradient(145deg, rgba(197, 162, 99, 0.46), rgba(197, 162, 99, 0.2) 55%, rgba(197, 162, 99, 0.28));
   transform: translateY(-1px);
 }
 
@@ -1475,25 +1480,25 @@
 }
 
 .po-root .tl-button-accent {
-  border-color: rgba(193, 123, 157, 0.6);
-  background: linear-gradient(150deg, rgba(193, 123, 157, 0.34), rgba(193, 123, 157, 0.12));
+  border-color: rgba(208, 210, 213, 0.6);
+  background: linear-gradient(150deg, rgba(208, 210, 213, 0.34), rgba(208, 210, 213, 0.12));
   color: #fbeaf1;
 }
 
 .po-root .tl-button-accent:hover {
-  border-color: rgba(193, 123, 157, 0.9);
-  background: linear-gradient(150deg, rgba(193, 123, 157, 0.48), rgba(193, 123, 157, 0.2));
+  border-color: rgba(208, 210, 213, 0.9);
+  background: linear-gradient(150deg, rgba(208, 210, 213, 0.48), rgba(208, 210, 213, 0.2));
 }
 
 .po-root .tl-button-ghost {
-  border-color: rgba(244, 237, 226, 0.18);
+  border-color: rgba(240, 240, 242, 0.18);
   background: rgba(255, 255, 255, 0.05);
   color: var(--po-ink);
   box-shadow: none;
 }
 
 .po-root .tl-button-ghost:hover {
-  border-color: rgba(244, 237, 226, 0.34);
+  border-color: rgba(240, 240, 242, 0.34);
   background: rgba(255, 255, 255, 0.11);
 }
 
@@ -1528,7 +1533,7 @@
   overflow: hidden;
   border: 1px solid rgba(197, 162, 99, 0.25);
   border-radius: 14px;
-  background: radial-gradient(80% 70% at 50% 28%, #3a2f26, #1d1814 62%, #0d0b0a);
+  background: radial-gradient(80% 70% at 50% 28%, #292A2F, #292A2F 62%, #292A2F);
 }
 
 .po-design-media img {
@@ -1551,7 +1556,7 @@
   border: 1px solid var(--po-line);
   border-radius: 10px;
   background: rgba(255, 255, 255, 0.05);
-  color: rgba(244, 237, 226, 0.84);
+  color: rgba(240, 240, 242, 0.84);
   font-size: 12.5px;
   line-height: 1.55;
 }
@@ -1559,7 +1564,7 @@
 .po-design-note.is-review {
   border-color: rgba(197, 162, 99, 0.4);
   background: rgba(197, 162, 99, 0.12);
-  color: #f0dcb8;
+  color: #e6c995;
 }
 
 .po-design-foot {
@@ -1599,8 +1604,8 @@
 
 .po-root .tl-chat-bubble.mine {
   border: 1px solid rgba(197, 162, 99, 0.4);
-  background: linear-gradient(145deg, rgba(57, 127, 155, 0.85), rgba(197, 162, 99, 0.72));
-  color: #fffaf2;
+  background: linear-gradient(145deg, rgba(197, 162, 99, 0.85), rgba(197, 162, 99, 0.72));
+  color: #F5F5F5;
   border-bottom-right-radius: 4px;
 }
 
@@ -1618,7 +1623,7 @@
 .po-root .tl-chat-input {
   min-height: 42px;
   padding: 9px 12px;
-  border: 1px solid rgba(244, 237, 226, 0.16);
+  border: 1px solid rgba(240, 240, 242, 0.16);
   border-radius: 12px;
   background: rgba(12, 11, 10, 0.6);
   color: var(--po-ink);
@@ -1626,7 +1631,7 @@
 }
 
 .po-root .tl-chat-input::placeholder {
-  color: rgba(244, 237, 226, 0.42);
+  color: rgba(240, 240, 242, 0.42);
 }
 
 .po-root .tl-chat-input:focus {
@@ -1640,8 +1645,8 @@
   padding: 0 18px;
   border: 1px solid rgba(197, 162, 99, 0.55);
   border-radius: 12px;
-  background: linear-gradient(145deg, rgba(197, 162, 99, 0.4), rgba(57, 127, 155, 0.32));
-  color: #fff7ea;
+  background: linear-gradient(145deg, rgba(197, 162, 99, 0.4), rgba(197, 162, 99, 0.32));
+  color: #F5F5F5;
   font-size: 12.5px;
   font-weight: 600;
   cursor: pointer;
@@ -1653,7 +1658,7 @@
 
 .po-root .tl-chat-send:hover {
   border-color: rgba(230, 201, 149, 0.85);
-  background: linear-gradient(145deg, rgba(197, 162, 99, 0.52), rgba(57, 127, 155, 0.42));
+  background: linear-gradient(145deg, rgba(197, 162, 99, 0.52), rgba(197, 162, 99, 0.42));
   transform: translateY(-1px);
 }
 
@@ -1690,7 +1695,7 @@
 .po-root .tl-order-detail-capsule {
   border-bottom: 1px solid var(--po-line);
   border-radius: 22px 22px 30px 54px;
-  background: linear-gradient(135deg, rgba(197, 162, 99, 0.2), rgba(57, 127, 155, 0.12), rgba(20, 18, 17, 0.6));
+  background: linear-gradient(135deg, rgba(197, 162, 99, 0.2), rgba(197, 162, 99, 0.12), rgba(20, 18, 17, 0.6));
 }
 
 .po-root .tl-order-detail-capsule .tl-eyebrow {
@@ -1700,12 +1705,12 @@
 .po-root .tl-order-detail-capsule h2 {
   color: var(--po-ink);
   font-family: var(--po-serif);
-  font-weight: 400;
+  font-weight: 700;
   letter-spacing: -0.01em;
 }
 
 .po-root .tl-order-detail-capsule p {
-  color: rgba(244, 237, 226, 0.82);
+  color: rgba(240, 240, 242, 0.82);
 }
 
 .po-root .tl-order-detail-close {
@@ -1732,13 +1737,13 @@
 
 .po-root .tl-order-detail-section h3 {
   color: var(--po-gold-soft);
-  font-family: var(--tl-font-body), "DM Sans", sans-serif;
+  font-family: var(--tl-font-body), "Inter", sans-serif;
 }
 
 .po-root .tl-order-detail-media {
   border: 1px solid rgba(197, 162, 99, 0.25);
   border-radius: 14px;
-  background: radial-gradient(80% 70% at 50% 28%, #3a2f26, #1d1814 62%, #0d0b0a);
+  background: radial-gradient(80% 70% at 50% 28%, #292A2F, #292A2F 62%, #292A2F);
 }
 
 .po-root .tl-order-detail-itemcard {
@@ -1748,19 +1753,19 @@
 }
 
 .po-root .tl-order-detail-status {
-  border: 1px solid rgba(57, 127, 155, 0.6);
-  background: rgba(57, 127, 155, 0.22);
-  color: #d3e9f2;
+  border: 1px solid rgba(197, 162, 99, 0.6);
+  background: rgba(197, 162, 99, 0.22);
+  color: #D0D2D5;
 }
 
 .po-root .tl-order-detail-step .dot.done {
-  background: rgba(57, 127, 155, 0.7);
-  color: #eaf5fa;
+  background: rgba(197, 162, 99, 0.7);
+  color: #D0D2D5;
 }
 
 .po-root .tl-order-detail-step .dot.current {
-  background: linear-gradient(145deg, var(--po-gold), #a8844a);
-  color: #1b1510;
+  background: linear-gradient(145deg, var(--po-gold), #c5a263);
+  color: #292A2F;
 }
 
 .po-root .tl-order-detail-step .dot.idle {
@@ -1777,13 +1782,13 @@
 }
 
 .po-root .tl-order-detail-note.info {
-  background: rgba(57, 127, 155, 0.2);
+  background: rgba(197, 162, 99, 0.2);
   color: var(--po-ink);
 }
 
 .po-root .tl-order-detail-note.warn {
   background: rgba(197, 162, 99, 0.16);
-  color: #f0dcb8;
+  color: #e6c995;
 }
 
 .po-root .tl-order-detail-note.success {
@@ -1822,8 +1827,8 @@
 
   .po-focus-top {
     padding: 10px 14px;
-    border-bottom: 1px solid rgba(244, 237, 226, 0.08);
-    background: #0c0b0a;
+    border-bottom: 1px solid rgba(240, 240, 242, 0.08);
+    background: #292A2F;
   }
 
   .po-focus-brand {
@@ -1839,7 +1844,7 @@
     align-items: start;
     gap: 20px;
     min-height: 0;
-    padding: 6px 16px 150px;
+    padding: 6px 16px 112px;
   }
 
   .po-stage {
@@ -1948,7 +1953,7 @@
 
   .po-focus-grid {
     gap: 18px;
-    padding: 4px 14px 150px;
+    padding: 4px 14px 112px;
   }
 
   .po-illum {
@@ -2009,4 +2014,118 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+html[data-theme="light"] .po-root {
+  --po-gold: #9C783D;
+  --po-gold-soft: #C5A263;
+  --po-blue: #9C783D;
+  --po-pink: #D0D2D5;
+  --po-black: #F3F2EF;
+  --po-silver: #55565B;
+  --po-ink: #191A1E;
+  --po-muted: #55565B;
+  --po-line: #E4E1DB;
+}
+html[data-theme="light"] .po-root::before {
+  background: linear-gradient(180deg, #F3F2EF 0%, #FFFFFF 46%, #F3F2EF 100%);
+}
+
+/* Golden order-preview lighting is invisible in Light Mode */
+html[data-theme="light"] .po-niche::before,
+html[data-theme="light"] .po-niche-frame::before,
+html[data-theme="light"] .po-niche-light {
+  opacity: 0;
+}
+
+/* Order cards and focus overlay stay dark in both themes */
+html[data-theme="light"] .po-niche,
+html[data-theme="light"] .po-focus {
+  --po-gold: #C5A263;
+  --po-gold-soft: #E6C995;
+  --po-ink: #F5F5F5;
+  --po-muted: #A9A9AD;
+  --po-line: rgba(240, 240, 242, 0.14);
+}
+html[data-theme="light"] .po-root .tl-modal {
+  --po-ink: #F5F5F5;
+  --po-muted: #A9A9AD;
+  --po-line: rgba(240, 240, 242, 0.16);
+}
+
+/* Light Mode filters */
+html[data-theme="light"] .po-chip {
+  background: #FFFFFF;
+  color: #55565B;
+  border-color: #E4E1DB;
+}
+html[data-theme="light"] .po-chip:hover {
+  border-color: #9C783D;
+  color: #191A1E;
+}
+html[data-theme="light"] .po-chip.is-active {
+  background: #C5A263;
+  color: #191A1E;
+  border-color: #C5A263;
+}
+
+/* Light Mode buttons on light surfaces */
+html[data-theme="light"] .po-mini {
+  background: #FFFFFF;
+  color: #191A1E;
+  border-color: #E4E1DB;
+}
+html[data-theme="light"] .po-mini:hover {
+  background: #F8F7F4;
+  border-color: #9C783D;
+}
+html[data-theme="light"] .po-mini-gold {
+  background: #C5A263;
+  color: #191A1E;
+  border-color: #C5A263;
+}
+html[data-theme="light"] .po-mini-danger {
+  background: rgba(214, 96, 108, 0.12);
+  color: #9F2D2D;
+  border-color: rgba(214, 96, 108, 0.45);
+}
+html[data-theme="light"] .po-btn {
+  background: #FFFFFF;
+  color: #191A1E;
+  border-color: #E4E1DB;
+}
+html[data-theme="light"] .po-btn:hover {
+  background: #F8F7F4;
+  border-color: #9C783D;
+}
+html[data-theme="light"] .po-btn-gold {
+  background: #C5A263;
+  color: #191A1E;
+  border-color: #C5A263;
+}
+html[data-theme="light"] .po-btn-blue,
+html[data-theme="light"] .po-btn-pink {
+  background: #FFFFFF;
+  color: #191A1E;
+  border-color: #E4E1DB;
+}
+html[data-theme="light"] .po-btn-danger {
+  background: rgba(214, 96, 108, 0.12);
+  color: #9F2D2D;
+  border-color: rgba(214, 96, 108, 0.45);
+}
+
+html[data-theme="light"] .po-empty {
+  background: radial-gradient(70% 80% at 50% 0%, rgba(197, 162, 99, 0.08), transparent 70%), #FFFFFF;
+  color: #55565B;
+  border-color: #E4E1DB;
+}
+html[data-theme="light"] .po-empty h2 {
+  color: #191A1E;
+}
+html[data-theme="light"] .po-empty p {
+  color: #55565B;
+}
+html[data-theme="light"] .po-empty .po-eyebrow {
+  color: #9C783D;
 }

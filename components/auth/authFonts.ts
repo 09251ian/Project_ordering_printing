@@ -1,12 +1,12 @@
-import { DM_Sans, Outfit, Playfair_Display } from "next/font/google";
+import { Inter, Montserrat, Playfair_Display } from "next/font/google";
 
-export const dmSans = DM_Sans({
+export const dmSans = Inter({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
+  weight: ["400", "500", "600", "700"],
   variable: "--tl-auth-font-body",
 });
 
-export const outfit = Outfit({
+export const outfit = Montserrat({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700", "800"],
   variable: "--tl-auth-font-head",
